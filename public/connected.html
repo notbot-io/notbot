@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script src="/theme-init.js"></script>
+    <title>Return to NotBot</title>
+    <style>
+      @font-face {
+        font-family: 'Inter Variable';
+        src: url('/fonts/InterVariable.woff2') format('woff2');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+      :root {
+        background: #f4f8fd;
+        color: #122033;
+        --muted: #5b6d81;
+        --surface: #fff;
+        --border: #d3deea;
+        --focus: #1d5388;
+      }
+      :root[data-theme='dark'] {
+        background: #0b1220;
+        color: #f5f9fd;
+        --muted: #bccad9;
+        --surface: #151d28;
+        --border: #2c3948;
+        --focus: #8ec9f4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        font-feature-settings: 'liga' 1;
+        font:
+          16px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          'Inter Variable',
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: min(100%, 440px);
+        padding: 28px;
+        text-align: center;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 28px;
+        font-size: 20px;
+        font-weight: 500;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 1.3;
+        letter-spacing: -0.6px;
+        overflow-wrap: anywhere;
+      }
+      p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 28px;
+      }
+      .return {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: #2563a8;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 0;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .return:hover {
+        background: #1d4f8b;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .return:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 4px;
+      }
+      @media (max-width: 420px) {
+        main {
+          padding: 24px;
+        }
+        .return {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main aria-labelledby="title">
+      <div class="brand">
+        <img src="/notbot-mark.png" alt="" width="32" height="32" />
+        <span>NotBot</span>
+      </div>
+      <h1 id="title">Return to NotBot</h1>
+      <p id="message">Check your connection in NotBot.</p>
+      <div class="actions">
+        <a id="return" class="return" href="/apps">Return to NotBot</a>
+      </div>
+    </main>
+    <script>
+      (() => {
+        const query = new URLSearchParams(window.location.search);
+        const result = query.get('connection');
+        const service = /^(?:[a-z][a-z0-9_]{0,79}|[a-z][a-z0-9-]{1,39})$/.test(
+          query.get('service') ?? '',
+        )
+          ? query.get('service')
+          : null;
+        const connection = ['connected', 'continued', 'cancelled', 'failed', 'expired'].includes(
+          result,
+        )
+          ? result
+          : 'failed';
+        const attempt = query.get('attempt');
+        const succeeded = connection === 'connected' || connection === 'continued';
+        const suppliedName = query.get('serviceName')?.trim();
+        const name =
+          suppliedName && suppliedName.length <= 200 && !/[\x00-\x1f\x7f]/.test(suppliedName)
+            ? suppliedName
+            : service?.replaceAll('_', ' ').replaceAll('-', ' ');
+        const title = succeeded
+          ? name
+            ? `${name} is connected`
+            : 'Your app is connected'
+          : connection === 'cancelled'
+            ? 'Sign-in cancelled'
+            : connection === 'expired'
+              ? 'Sign-in link no longer active'
+              : 'Sign-in didn’t finish';
+        document.getElementById('title').textContent = title;
+        const message = document.getElementById('message');
+        message.hidden = succeeded;
+        if (!succeeded)
+          message.textContent =
+            connection === 'expired'
+              ? 'Check your connection in NotBot.'
+              : connection === 'cancelled'
+                ? 'You can start again in NotBot.'
+                : 'Try again in NotBot.';
+        const desktop = query.get('desktop') === '1';
+        const returnLink = document.getElementById('return');
+        returnLink.href = desktop ? 'notbot://open/apps' : '/apps';
+        returnLink.addEventListener('click', (event) => {
+          if (
+            desktop ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+          try {
+            window.close();
+          } catch {}
+        });
+        document.title = `${title} · NotBot`;
+        try {
+          history.replaceState(null, '', location.pathname);
+        } catch {}
+        if (attempt && /^[A-Za-z0-9_-]{43}$/.test(attempt)) {
+          const payload = { connection, service, attempt };
+          try {
+            const channel = new BroadcastChannel('notbot.apps');
+            channel.postMessage(payload);
+            channel.close();
+          } catch {}
+          try {
+            localStorage.setItem(
+              'notbot.apps.last',
+              JSON.stringify({ ...payload, at: Date.now() }),
+            );
+          } catch {}
+          try {
+            window.opener?.postMessage(
+              { type: 'notbot:app-connection', ...payload },
+              window.location.origin,
+            );
+          } catch {}
+        }
+        if (succeeded) window.close();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,334 @@
+.artifact-drawer {
+  --artifact-stage: var(--color-bg-subtle);
+  position: relative;
+  z-index: 22;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid var(--color-border-secondary);
+  background: var(--color-bg-raised);
+  outline: none;
+  animation: artifact-drawer-open 260ms var(--ease-reveal);
+}
+
+:root[data-theme='dark'] .artifact-drawer {
+  --artifact-stage: var(--color-bg-page);
+}
+
+.artifact-drawer.is-closing {
+  animation: artifact-drawer-close 180ms var(--ease-travel) forwards;
+}
+
+.artifact-drawer.is-overlay {
+  position: absolute;
+  inset: 0;
+  grid-column: 1 / -1;
+  border-left: 0;
+  animation-name: artifact-overlay-open;
+  animation-duration: 220ms;
+}
+
+.artifact-drawer.is-overlay.is-closing {
+  animation-name: artifact-overlay-close;
+  animation-duration: 160ms;
+}
+
+@keyframes artifact-drawer-open {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes artifact-drawer-close {
+  to {
+    width: 0;
+  }
+}
+
+@keyframes artifact-overlay-open {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes artifact-overlay-close {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes artifact-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.artifact-drawer-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: var(--artifact-width, 0);
+  height: 100%;
+}
+
+.artifact-drawer-resize {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.artifact-drawer-resize::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: transparent;
+  transition: background 120ms ease;
+}
+
+.artifact-drawer-resize:hover::after,
+.artifact-drawer-resize:focus-visible::after,
+.is-resizing-artifact .artifact-drawer-resize::after {
+  background: var(--ring);
+}
+
+.is-resizing-artifact {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.is-resizing-artifact :is(iframe, video) {
+  pointer-events: none;
+}
+
+.artifact-drawer-header {
+  container-type: inline-size;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: auto;
+  min-height: 56px;
+  flex-wrap: wrap;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+:root[data-desktop='true'] .artifact-drawer-header {
+  height: auto;
+  min-height: var(--desktop-titlebar-height);
+  padding-right: calc(8px + var(--window-controls-width, 0px));
+  -webkit-app-region: drag;
+}
+
+:root[data-desktop='true']
+  .artifact-drawer-header
+  :is(button, a, summary, input, [draggable], .artifact-drawer-nav span) {
+  -webkit-app-region: no-drag;
+}
+
+.artifact-drawer-glyph {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+.artifact-drawer-title {
+  display: grid;
+  flex: 1;
+  min-width: 100px;
+}
+
+.artifact-drawer-title h2,
+.artifact-drawer-title > span {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--text-control);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifact-drawer-title h2 {
+  font-weight: 500;
+}
+
+.artifact-drawer-title > span {
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.artifact-drawer-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: inherit;
+  vertical-align: top;
+}
+
+.artifact-drawer-picker > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artifact-drawer-picker > svg {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+.artifact-drawer-picker:hover {
+  background: var(--control-hover);
+}
+
+.artifact-drawer-picker:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.artifact-drawer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.artifact-drawer-nav {
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+}
+
+.artifact-drawer-nav span {
+  min-width: 48px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@container (max-width: 640px) {
+  .artifact-drawer-nav span {
+    display: none;
+  }
+}
+
+.artifact-segmented {
+  display: inline-flex;
+  margin-right: 8px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--control);
+}
+
+.artifact-segmented button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font: inherit;
+  font-size: var(--text-control);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.artifact-segmented button:hover {
+  color: var(--color-text);
+}
+
+.artifact-segmented button[data-pressed] {
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.artifact-segmented button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.artifact-drawer-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  animation: artifact-fade 180ms ease-out;
+}
+
+.artifact-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+  text-align: center;
+}
+
+.artifact-empty .button {
+  margin-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .artifact-drawer,
+  .artifact-drawer.is-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+  }
+
+  .artifact-drawer-header {
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .artifact-drawer-nav span,
+  .artifact-drawer-expand {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artifact-drawer,
+  .artifact-drawer-body {
+    animation: none;
+  }
+}
+.artifact-stage.is-presentation {
+  display: block;
+  overflow: auto;
+  padding: 24px;
+}
+.artifact-retained {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}

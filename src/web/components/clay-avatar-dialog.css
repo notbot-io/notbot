@@ -1,0 +1,305 @@
+.clay-dialog {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.clay-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  max-width: 560px;
+}
+
+.clay-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.clay-dialog-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.clay-dialog-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  background: var(--clay-bg, #fafafa);
+  border-radius: 8px;
+  padding: 12px;
+  position: relative;
+}
+
+.notbot-mascot-preview {
+  position: relative;
+  width: 100%;
+  max-width: 100px;
+  aspect-ratio: 1;
+}
+
+.notbot-silhouette {
+  width: 100%;
+  height: 100%;
+  background: var(--clay-color, #88d4e2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1a5a7e;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.clay-dialog-name-field {
+  margin-top: 8px;
+}
+
+.clay-dialog-name-box {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+
+.clay-dialog-name-input {
+  border: none;
+  background: transparent;
+  flex: 1;
+  font-size: 14px;
+  outline: none;
+}
+
+.clay-dialog-name-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.clay-dialog-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.clay-group {
+  border: 1px solid #eaeaea;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.clay-group legend {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #555;
+  border-bottom: 1px solid #eaeaea;
+  background: #fafafa;
+}
+
+.clay-group-label {
+  font-size: 12px;
+  color: #888;
+  margin: 4px 8px 8px;
+  display: block;
+}
+
+.clay-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+}
+
+.clay-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.clay-swatch input {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.clay-swatch-preview {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.clay-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  gap: 4px;
+  padding: 8px;
+}
+
+.clay-tile {
+  cursor: pointer;
+  position: relative;
+}
+
+.clay-tile-canvas {
+  position: relative;
+}
+
+.clay-segmented {
+  display: flex;
+  gap: 4px;
+  background: #fafafa;
+  border-radius 12px;
+  padding: 4px;
+}
+
+.clay-segment input {
+  cursor: pointer;
+}
+
+.clay-segment span {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.clay-group-hint {
+  font-size: 11px;
+  color: #666;
+  margin: 8px;
+  display: block;
+}
+
+.clay-hat-accessory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 56px);
+  gap: 8px;
+  padding: 8px;
+}
+
+.clay-hat-group,
+.clay-accessory-group {
+  margin-bottom: 8px;
+}
+
+.clay-hat-option,
+.clay-accessory-option {
+  cursor: pointer;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  padding: 4px;
+  position: relative;
+}
+
+.clay-hat-option input,
+.clay-accessory-option input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.clay-hat-preview,
+.clay-accessory-preview {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  margin: 0 auto;
+  position: relative;
+  background: #fff;
+}
+
+.clay-hat-svg,
+.clay-accessory-svg {
+  width: 100%;
+  height: 100%;
+  fill: #1a5a7e;
+}
+
+.clay-render-style {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.clay-render-option {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #eaeaea;
+}
+
+.clay-render-option input {
+  cursor: pointer;
+}
+
+.clay-render-option:hover {
+  border-color: #c8c8c8;
+}
+
+.clay-render-option.selected {
+  border-color: #88d4e2;
+  background: #e6f7ff;
+}
+
+/* Color swatch active state */
+.clay-swatch input:checked + .clay-swatch-preview {
+  border: 2px solid #88d4e2;
+}
+
+/* Hat/accessory active state */
+.clay-hat-option input:checked + .clay-hat-preview,
+.clay-accessory-option input:checked + .clay-accessory-preview {
+  border: 2px solid #88d4e2;
+  transform: scale(1.05);
+}
+
+/* Render style active state */
+.clay-render-option input:checked + span {
+  color: #88d4e2;
+}
+
+/* HINT: applies to every NotBot on this computer */
+.clay-group-hint {
+  font-size: 11px;
+  color: #666;
+  margin: 8px 0;
+}
+
+/* Shuffle button */
+.clay-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid #eaeaea;
+}
+
+/* Make the mascot preview more distinctive */
+.notbot-silhouette {
+  background: linear-gradient(135deg, #88d4e2 0%, #1a5a7e 100%);
+  color: white;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .clay-dialog-form {
+    transition: none;
+  }
+}

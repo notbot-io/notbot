@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notbot-io/notbot/main/docs/schemas/apps/v1/app.schema.json",
+  "displayName": "NotBot",
+  "icon": "./io.notbot.notbot/icon.svg",
+  "categories": ["Automation"],
+  "connection": {
+    "type": "mcp",
+    "endpoint": {
+      "source": "owner",
+      "path": "/mcp-server/http"
+    },
+    "authentication": ["oauth2", "bearer"],
+    "hints": {
+      "token": "Copy this token from Settings → Instance-level MCP in your NotBot instance."
+    }
+  },
+  "prompts": [
+    "Find my workflows that handle support requests.",
+    "Build a draft workflow that records a sample form submission."
+  ],
+  "requirements": ["An notbot account with instance-level MCP access enabled."],
+  "limitations": [
+    "Workflow access follows the permissions and MCP settings in your notbot instance.",
+    "Publishing and running a workflow can change other services."
+  ]
+}

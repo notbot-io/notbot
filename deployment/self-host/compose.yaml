@@ -1,0 +1,221 @@
+name: notbot-server
+
+services:
+  server:
+    build:
+      context: ../..
+      dockerfile: deployment/self-host/Dockerfile
+    image: notbot-server:${NOTBOT_IMAGE_TAG:-local}
+    restart: unless-stopped
+    init: true
+    env_file: ${NOTBOT_ENV_FILE:-.env}
+    environment:
+      NODE_ENV: production
+      NOTBOT_ENVIRONMENT: production
+      NOTBOT_HOST: 0.0.0.0
+      PORT: ${PORT:-3000}
+      NOTBOT_DATA_ROOT: /var/lib/notbot
+      NOTBOT_PUBLIC_URL: ${NOTBOT_PUBLIC_URL:-http://localhost:${PORT:-3000}}
+      NOTBOT_AUTH_TOKEN: ${NOTBOT_AUTH_TOKEN:?Run sh setup.sh first}
+      NOTBOT_VAULT_KEY: ${NOTBOT_VAULT_KEY:?Run sh setup.sh first}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://notbot:${NOTBOT_POSTGRES_PASSWORD:?Run sh setup.sh first}@postgres:5432/notbot}
+      DOCKER_HOST: tcp://runtime:2375
+      WORKSPACE_CONTAINER: notbot-workspace-${COMPOSE_PROJECT_NAME:-notbot-server}
+      BROWSER_CONTAINER: notbot-browser-${COMPOSE_PROJECT_NAME:-notbot-server}
+    ports:
+      - '${NOTBOT_BIND_ADDRESS:-127.0.0.1}:${PORT:-3000}:${PORT:-3000}'
+    volumes:
+      - server-data:/var/lib/notbot
+      - workspace-data:/var/lib/notbot/workspaces
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777,size=256m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 512
+    mem_limit: ${NOTBOT_SERVER_MEMORY:-2g}
+    networks: [backend, control, outbound]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      runtime:
+        condition: service_started
+      browser:
+        condition: service_healthy
+      workspace:
+        condition: service_started
+    healthcheck:
+      test: ['CMD', 'node', '/app/healthcheck.mjs']
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 60s
+
+  postgres:
+    image: postgres:17-alpine@sha256:eee6c6e1b0894fa4fe0075eb054af9fd1cf39a35321c2d4110626cfe506411fb
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notbot
+      POSTGRES_PASSWORD: ${NOTBOT_POSTGRES_PASSWORD:?Run sh setup.sh first}
+      POSTGRES_DB: notbot
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U notbot -d notbot']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  runtime:
+    image: node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+    restart: unless-stopped
+    init: true
+    command: ['node', '/app/docker-proxy.mjs']
+    environment:
+      WORKSPACE_CONTAINER: notbot-workspace-${COMPOSE_PROJECT_NAME:-notbot-server}
+      BROWSER_CONTAINER: notbot-browser-${COMPOSE_PROJECT_NAME:-notbot-server}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker-proxy.mjs:/app/docker-proxy.mjs:ro
+    networks: [control]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 128m
+
+  browser:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.browser
+    image: notbot-browser:${NOTBOT_IMAGE_TAG:-local}
+    container_name: notbot-browser-${COMPOSE_PROJECT_NAME:-notbot-server}
+    hostname: notbot-browser
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    pids_limit: 1024
+    mem_limit: ${NOTBOT_BROWSER_MEMORY:-3g}
+    shm_size: 512m
+    volumes:
+      - browser-data:/data
+    tmpfs:
+      - /tmp:size=512m
+      - /home/node:uid=1000,gid=1000,mode=700,size=256m
+    networks: [browser]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'const s=require("node:net").connect("/data/control.sock");s.on("connect",()=>{s.end();process.exit(0)});s.on("error",()=>process.exit(1))',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  workspace:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.workspace
+    image: notbot-workspace:${NOTBOT_IMAGE_TAG:-local}
+    container_name: notbot-workspace-${COMPOSE_PROJECT_NAME:-notbot-server}
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 512
+    mem_limit: ${NOTBOT_WORKSPACE_MEMORY:-2g}
+    volumes:
+      - workspace-data:/workspace
+      - workspace-tools:/home/node
+    network_mode: service:workspace-network
+    depends_on:
+      workspace-network:
+        condition: service_healthy
+        restart: true
+    command: ['sleep', 'infinity']
+
+  workspace-network:
+    image: notbot-workspace:${NOTBOT_IMAGE_TAG:-local}
+    pull_policy: never
+    dns: [1.1.1.1, 8.8.8.8]
+    user: root
+    restart: unless-stopped
+    init: true
+    entrypoint: /usr/local/bin/notbot-workspace-network
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=1m
+    pids_limit: 32
+    mem_limit: 64m
+    networks: [workspace]
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/tmp/network-ready']
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  https:
+    image: caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
+    profiles: [https]
+    restart: unless-stopped
+    entrypoint: /bin/sh
+    command:
+      - -ec
+      - |
+        origin=$${NOTBOT_PUBLIC_URL%/}
+        case "$$origin" in
+          https://*) authority=$${origin#https://}; authority=$${authority%:443} ;;
+          *) echo 'The HTTPS profile requires an https:// origin on port 443.' >&2; exit 1 ;;
+        esac
+        case "$$authority" in
+          ''|*[!a-zA-Z0-9.-]*) echo 'The HTTPS profile requires a DNS or IPv4 host on port 443. Use an existing proxy for other ports or IPv6.' >&2; exit 1 ;;
+        esac
+        export NOTBOT_PUBLIC_URL="$$origin"
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    environment:
+      NOTBOT_PUBLIC_URL: ${NOTBOT_PUBLIC_URL:-http://localhost:${PORT:-3000}}
+      PORT: ${PORT:-3000}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - https-data:/data
+      - https-config:/config
+    networks: [outbound]
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:2019/config/']
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+networks:
+  backend:
+    internal: true
+  control:
+    internal: true
+  outbound:
+  browser:
+  workspace:
+
+volumes:
+  server-data:
+  postgres-data:
+  workspace-data:
+  workspace-tools:
+  browser-data:
+  https-data:
+  https-config:

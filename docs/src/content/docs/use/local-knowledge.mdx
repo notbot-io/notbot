@@ -1,0 +1,54 @@
+---
+title: Local Knowledge
+description: Keep chats, files, memories and connected tools indexed on your computer and export a local backup.
+sidebar:
+  order: 10
+---
+
+Local Knowledge is the local-only index behind NotBot on `http://localhost:3000`. It gives you a clear view of what NotBot stores on this computer. It does not send data to any cloud service.
+
+## What is indexed
+
+NotBot indexes items for the current owner:
+
+- Chat messages from your conversations.
+- Uploaded files and artifacts.
+- Memory notes and learned skills.
+- Bots and connected local tools.
+
+The browser and API share the same local server. Chats, uploads, notes, memories and connected tools stay synchronized across open tabs. The Local Knowledge page refreshes when you return to the tab, every 15 seconds, and when another tab asks for a sync.
+
+## Where data lives
+
+| Data | Location |
+| --- | --- |
+| Local knowledge index | `.local/knowledge/` inside your data folder (`NOTBOT_DATA_ROOT`) |
+| Local database | `.local/pglite/` when using the embedded Postgres fallback |
+| Vault key and database settings | `.env` and optional `.env.local` |
+| Small status cache | Browser `localStorage` key `notbot.knowledge.cache.v1` |
+
+The index file contains the document text and a small local vector per item. NotBot computes the vector with a hashed term vector on this computer. It does not call an embedding model or any remote service. The browser cache only keeps the last status summary and recent item previews for a fast fallback.
+
+## Open Local Knowledge
+
+Open **Local Knowledge** in the sidebar. The page shows:
+
+- **Mode:** Local-only. Cloud is shown as **Upcoming** and stays off.
+- **Indexed items:** the total and a count for chats, files, memories, bots and tools.
+- **Last sync:** when the local index last changed.
+- **On-disk index:** the relative path under `.local/`.
+- **Search:** local vector and keyword search across indexed items.
+
+Select **Sync now** to rebuild the local index immediately. Select **Export backup** to download a JSON backup named `notbot-local-knowledge-YYYYMMDD.json`. The export includes all indexed entries and the index status. Keep the backup private because it contains your chat and memory content.
+
+## Auth and local startup
+
+Run `npm run dev` and open `http://localhost:3000` or `http://127.0.0.1:3000`.
+
+- Without `NOTBOT_AUTH_TOKEN`, NotBot prints an access link with `#access=…`. The browser stores an access cookie so later visits work at `http://localhost:3000`.
+- With `NOTBOT_AUTH_TOKEN` in `.env` or `.env.local`, use the **Connect to NotBot** screen and enter the token. Use the eye button to show or hide the token while typing. `.env.local` takes precedence over `.env`.
+- The token must contain at least 43 letters, digits, underscores or hyphens. Never commit `.env` or `.env.local`.
+
+## Cloud
+
+NotBot Cloud sync is not available. The Cloud label appears only as **Upcoming** in Settings and on the Local Knowledge page. NotBot makes no Cloud requests.

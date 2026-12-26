@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notbot-io/notbot/main/docs/schemas/apps/v1/contract.schema.json",
+  "source": "https://github.com/notbot-io/notbot/blob/main/docs/advanced-ai/accessing-notbot-mcp-server/",
+  "tool": {
+    "name": "get_workflow_details",
+    "description": "Read a workflow by its ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        }
+      },
+      "required": ["workflowId"]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  "input": {
+    "workflowId": "synthetic-workflow"
+  },
+  "output": {
+    "workflow": {
+      "id": "synthetic-workflow",
+      "name": "Sample workflow",
+      "active": false
+    }
+  }
+}

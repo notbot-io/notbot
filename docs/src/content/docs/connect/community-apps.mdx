@@ -1,0 +1,30 @@
+---
+title: Custom apps for NotBot
+description: Browse NotBot's custom app connections, setup requirements, example requests, and shareable app pages.
+sidebar:
+  order: 5
+---
+
+import AppCatalog from '../../../components/app-catalog.astro';
+
+Browse the custom app connections included in NotBot.
+
+These apps use the same Apps entry and private connection setup. Open an app page for setup requirements, example requests, limits, source files, and a social preview image.
+
+<AppCatalog />
+
+The catalog is generated from the same app folders that NotBot loads. It lists shipped definitions and does not report live provider health.
+
+## Add your app
+
+Community contributors and partners use the same format and required tests. Add a folder, complete the checks, and submit a PR for maintainer review.
+
+Start with [Build an app for NotBot](/contribute/apps/), or use [the AI builder skill](/contribute/apps/build-with-ai/).
+
+By default, Apps lists Gmail and your custom apps. A hosted connection service can add more apps. See [Connect apps](/connect/apps/).
+
+## Related resources
+
+- [Connect apps](/connect/apps/)
+- [MCP servers, APIs and CLIs](/connect/mcp-api-cli/)
+- [Approval requirements](/contribute/apps/approval/)

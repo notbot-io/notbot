@@ -1,0 +1,93 @@
+.connect-rows {
+  display: grid;
+  gap: 12px;
+}
+.connect-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--dialog-radius);
+  background: linear-gradient(150deg, var(--glass-panel-strong), var(--glass-panel-soft));
+  box-shadow: var(--glass-highlight), var(--glass-shadow-soft);
+  -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(12px) saturate(var(--glass-saturate));
+  transition:
+    transform 200ms var(--ease-enter),
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .connect-row:hover {
+    transform: translateY(-2px);
+    border-color: var(--glass-border-strong);
+    box-shadow:
+      var(--glass-highlight),
+      var(--glass-shadow),
+      0 0 24px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+}
+.connect-row[data-connected='true'] {
+  border-color: color-mix(in srgb, var(--success) 42%, var(--glass-border));
+}
+.connect-row > .service-logo {
+  flex-shrink: 0;
+}
+.connect-row-identity {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-control);
+}
+.connect-row-identity > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.connect-row-name {
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.connect-row-detail {
+  color: var(--color-text-tertiary);
+}
+.connect-row-error {
+  color: var(--error);
+  font-size: var(--text-control);
+}
+.connect-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.connect-row-hint {
+  flex-basis: 100%;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: right;
+}
+.connect-row-done {
+  padding-inline: 16px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+  font-weight: 500;
+}
+@media (max-width: 640px) {
+  .connect-row {
+    padding: 16px;
+  }
+  .connect-row-actions[data-recovery] {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+.task-follow-up > .connect-row-actions {
+  margin-top: 8px;
+}

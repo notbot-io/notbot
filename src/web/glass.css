@@ -1,0 +1,180 @@
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+body {
+  background: var(--glass-canvas);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+body::before {
+  background:
+    radial-gradient(38% 42% at 18% 22%, var(--glass-orb-blue), transparent 70%),
+    radial-gradient(34% 38% at 82% 18%, var(--glass-orb-pink), transparent 72%);
+  animation: glass-orbit-a 26s ease-in-out infinite alternate;
+}
+
+body::after {
+  background:
+    radial-gradient(36% 42% at 74% 80%, var(--glass-orb-blue), transparent 72%),
+    radial-gradient(32% 36% at 22% 82%, var(--glass-orb-pink), transparent 70%);
+  animation: glass-orbit-b 34s ease-in-out infinite alternate;
+}
+
+@keyframes glass-orbit-a {
+  from {
+    transform: translate3d(-4%, -2%, 0);
+  }
+  to {
+    transform: translate3d(6%, -3%, 0) scale(0.96);
+  }
+}
+
+@keyframes glass-orbit-b {
+  from {
+    transform: translate3d(4%, 3%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(-3%, -2%, 0) scale(0.96);
+  }
+}
+
+@keyframes glass-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes glass-halo {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 12px var(--glow-blue));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px var(--glow-pink)) drop-shadow(0 0 30px var(--glow-blue));
+  }
+}
+
+@keyframes glass-pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+    opacity: 0.82;
+  }
+}
+
+@keyframes glass-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes glass-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes glass-kill-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--destructive) 26%, transparent);
+  }
+}
+
+@keyframes glass-badge-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.button-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: var(--glass-border-strong);
+  background: linear-gradient(135deg, #a9dbff, var(--primary) 52%, #f9b8dc);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 34%, transparent);
+  transition:
+    transform 160ms var(--ease-enter),
+    filter 160ms ease;
+}
+
+.button-primary::after {
+  content: '';
+  position: absolute;
+  inset: -40% -30%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 30%, #ffffff8c 50%, transparent 70%);
+  transform: translateX(-130%) skewX(-18deg);
+  transition: transform 620ms var(--ease-enter);
+  pointer-events: none;
+}
+
+.button-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.button-primary:hover:not(:disabled)::after {
+  transform: translateX(130%) skewX(-18deg);
+}
+
+.button-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.dialog-content {
+  background: var(--glass-panel-strong);
+  backdrop-filter: blur(22px) saturate(var(--glass-saturate));
+  animation: glass-card-in 320ms var(--ease-enter) both;
+}
+
+.composer {
+  border-color: var(--glass-border-strong);
+  background: var(--glass-panel-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  .dialog-content {
+    animation: none;
+  }
+  .button-primary::after {
+    display: none;
+  }
+}
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-motion='reduced'] body::before,
+:root[data-motion='reduced'] body::after {
+  animation: none !important;
+  transform: none !important;
+}

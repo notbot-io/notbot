@@ -1,0 +1,240 @@
+.notbot-canvas {
+  --notbot-line: var(--input-hover);
+  --notbot-http: oklch(0.52 0.14 250);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--artifact-stage);
+}
+
+:root[data-theme='dark'] .notbot-canvas {
+  --notbot-http: oklch(0.8 0.1 250);
+}
+
+.notbot-canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.notbot-canvas > svg:active {
+  cursor: grabbing;
+}
+
+.notbot-canvas > svg:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.notbot-canvas-dot {
+  fill: var(--dot-grid);
+}
+
+.notbot-canvas-arrow,
+.notbot-port {
+  fill: var(--notbot-line);
+}
+
+.notbot-edge {
+  fill: none;
+  stroke: var(--notbot-line);
+  stroke-width: 2;
+}
+
+.notbot-edge.is-ai {
+  stroke-dasharray: 6 5;
+}
+
+.notbot-sticky rect {
+  fill: var(--warning-soft);
+  stroke: color-mix(in srgb, var(--warning) 28%, transparent);
+}
+
+.notbot-sticky text {
+  fill: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.notbot-node {
+  --tone: var(--color-text-secondary);
+  cursor: pointer;
+  outline: none;
+}
+
+.notbot-node.is-trigger {
+  --tone: var(--warning);
+}
+
+.notbot-node.is-ai {
+  --tone: var(--info);
+}
+
+.notbot-node.is-flow {
+  --tone: var(--success);
+}
+
+.notbot-node.is-code {
+  --tone: var(--accent);
+}
+
+.notbot-node.is-http {
+  --tone: var(--notbot-http);
+}
+
+.notbot-node-box {
+  fill: color-mix(in srgb, var(--tone) 8%, var(--color-bg-raised));
+  stroke: var(--color-border);
+  stroke-width: 2;
+  transition: stroke 120ms ease;
+}
+
+.notbot-node:hover .notbot-node-box {
+  stroke: var(--input-hover);
+}
+
+.notbot-node[aria-pressed='true'] .notbot-node-box {
+  stroke: var(--accent);
+}
+
+.notbot-node-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+}
+
+.notbot-node:focus-visible .notbot-node-ring {
+  stroke: var(--ring);
+}
+
+.notbot-node.is-disabled {
+  opacity: 0.45;
+}
+
+.notbot-node-glyph {
+  fill: var(--tone);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.notbot-node.is-sub .notbot-node-glyph {
+  font-size: 22px;
+}
+
+.notbot-node-icon {
+  color: var(--tone);
+}
+
+.notbot-node-label,
+.notbot-node-title {
+  fill: var(--color-text);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.notbot-node-title {
+  font-size: 17px;
+}
+
+.notbot-port-label {
+  fill: var(--color-text-tertiary);
+  font-size: 13px;
+}
+
+.notbot-node-label,
+.notbot-port-label {
+  paint-order: stroke;
+  stroke: var(--artifact-stage);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.notbot-canvas-controls {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.notbot-canvas-controls .button {
+  border-color: var(--color-border-secondary);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.notbot-canvas-controls .button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-bg-raised), var(--color-text) 6%);
+}
+
+.notbot-canvas-details {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: hidden;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--card-radius);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-menu);
+}
+
+.notbot-canvas-details header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 8px 12px 16px;
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.notbot-canvas-details header div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.notbot-canvas-details h3 {
+  margin: 0;
+  font-size: var(--text-control);
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.notbot-canvas-details header span {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.notbot-canvas-details p {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border-secondary);
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notbot-canvas-details .artifact-code {
+  padding: 12px 0;
+  font-size: 12px;
+  line-height: 18px;
+}

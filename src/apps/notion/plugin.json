@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "notion",
+  "version": "1.0.0",
+  "description": "Find and work with your pages and databases.",
+  "homepage": "https://www.notion.so",
+  "license": "Apache-2.0",
+  "extensions": {
+    "io.notbot.notbot": {
+      "app": "./io.notbot.notbot/app.json"
+    }
+  },
+  "author": {
+    "name": "notbot",
+    "url": "https://github.com/notbot-io/notbot"
+  }
+}

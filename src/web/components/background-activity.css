@@ -1,0 +1,429 @@
+.background-activity {
+  position: relative;
+  flex: none;
+}
+
+.background-activity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--glass-panel) 82%, transparent);
+  box-shadow: var(--glass-highlight);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.background-activity-pill svg {
+  transition: transform 180ms var(--ease-enter);
+}
+
+.background-activity-pill svg[data-open] {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .background-activity-pill:hover {
+    border-color: var(--glass-border-strong);
+    background: var(--glass-panel-strong);
+    color: var(--color-text);
+  }
+}
+
+.background-activity-pill:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.background-activity-pip {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-tertiary);
+  opacity: 0.6;
+}
+
+.background-activity-pip[data-running] {
+  background: var(--primary);
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+  animation: activity-pip 1.8s ease-in-out infinite;
+}
+
+.background-activity-pip[data-paused] {
+  background: var(--warning);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 18%, transparent);
+  animation: none;
+}
+
+@keyframes activity-pip {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.background-activity-drawer {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(380px, calc(100vw - 24px));
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-bg-overlay) 96%, transparent);
+  box-shadow: var(--shadow-menu);
+  -webkit-backdrop-filter: blur(18px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(18px) saturate(var(--glass-saturate));
+  color: var(--color-text);
+  animation: glass-card-in 220ms var(--ease-enter) both;
+}
+
+.background-activity-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.background-activity-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.background-activity-head p {
+  margin: 2px 0 0;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.background-activity-icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 9px;
+  background: var(--glass-panel);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.background-activity-icon-button:hover:not(:disabled) {
+  border-color: var(--glass-border-strong);
+  color: var(--color-text);
+}
+
+.background-activity-icon-button:focus-visible,
+.background-activity-action:focus-visible,
+.background-activity-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.background-activity-pause {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--glass-panel) 82%, transparent);
+}
+
+.background-activity-pause > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.background-activity-pause strong {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.background-activity-pause p {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.background-activity-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--glass-border));
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--primary) 16%, var(--glass-panel));
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.background-activity-action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 26%, var(--glass-panel));
+}
+
+.background-activity-action:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.background-activity-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--destructive);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.background-activity-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.background-activity-section h4 {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.background-activity-empty {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.background-activity-jobs,
+.background-activity-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.background-activity-jobs li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--glass-panel) 72%, transparent);
+}
+
+.background-activity-jobs li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.background-activity-jobs strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.background-activity-jobs span:not(.background-activity-job-dot) {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.background-activity-job-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--color-text-tertiary);
+  opacity: 0.6;
+}
+
+.background-activity-job-dot.is-running {
+  background: var(--primary);
+  opacity: 1;
+  animation: activity-pip 1.8s ease-in-out infinite;
+}
+
+.background-activity-job-dot.is-queued {
+  background: var(--warning);
+  opacity: 1;
+}
+
+.background-activity-job-dot.is-done {
+  background: var(--success);
+  opacity: 1;
+}
+
+.background-activity-job-dot.is-failed {
+  background: var(--warning);
+  opacity: 1;
+}
+
+.background-activity-job-dot.is-cancelled {
+  background: var(--color-text-tertiary);
+  opacity: 1;
+}
+
+.background-activity-channels li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--glass-panel) 72%, transparent);
+}
+
+.background-activity-channels img {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.background-activity-channel-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.background-activity-channel-state {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-tertiary);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.background-activity-channel-state[data-state='connected'] {
+  border-color: color-mix(in srgb, var(--success) 36%, transparent);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.background-activity-channel-state[data-state='setup'],
+.background-activity-channel-state[data-state='checking'] {
+  border-color: color-mix(in srgb, var(--warning) 36%, transparent);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.background-activity-channel-state[data-state='failed'] {
+  border-color: color-mix(in srgb, var(--error) 36%, transparent);
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.background-activity-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.background-activity-foot > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.background-activity-local {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.background-activity-link {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.background-activity-link:hover {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .background-activity-pip,
+  .background-activity-job-dot.is-running,
+  .background-activity-drawer {
+    animation: none;
+  }
+}
+
+:root[data-motion='reduced'] .background-activity-pip,
+:root[data-motion='reduced'] .background-activity-job-dot.is-running,
+:root[data-motion='reduced'] .background-activity-drawer {
+  animation: none !important;
+}

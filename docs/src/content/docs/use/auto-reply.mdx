@@ -1,0 +1,117 @@
+---
+title: Auto-Reply
+description: Answer Gmail, WhatsApp, Facebook Messenger, Instagram and Telegram messages with local rules, safe modes and local knowledge.
+sidebar:
+  order: 11
+---
+
+Auto-Reply is a local engine at `/automation/auto-reply` on `http://localhost:3000`. It watches incoming messages on five channels and can draft or send replies. Rules, activity, knowledge lookups and webhook handlers all run on this computer. Hosted cloud sync is listed as **Upcoming**.
+
+Every channel starts in **Draft Only**, so replies wait for your approval and nothing sends until you select **Approve and send**. Saved replies can also be reviewed from the **Approval Queue** on the [Agent](/use/agent/) page. Incoming messages that are skipped are still recorded in the activity log with a reason.
+
+## Safe modes
+
+Each channel has its own safe mode:
+
+| Mode       | Behavior                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Off        | Records incoming messages as ignored. Never drafts or sends.                                                                |
+| Draft Only | Writes a reply and stores it as a draft. Nothing sends until you select **Approve and send**. **Discard** closes the draft. |
+| Auto-Send  | Generates a reply and sends it through the channel adapter.                                                                 |
+
+**Pause all auto-replies** is the kill switch. While paused, every channel reports **Paused** and new messages are recorded as ignored. Dry-run previews still work while paused.
+
+## Defaults
+
+These values apply to every channel on first run:
+
+| Setting                                         | Default                               |
+| ----------------------------------------------- | ------------------------------------- |
+| Safe mode                                       | Draft Only                            |
+| Tone                                            | Friendly                              |
+| Working hours                                   | Off; 09:00 to 17:00, Monday to Friday |
+| Quiet hours                                     | Off; 22:00 to 08:00                   |
+| Time zone                                       | UTC                                   |
+| Cooldown per sender or thread                   | 60 seconds                            |
+| Hourly reply limit                              | 20 replies per hour                   |
+| Duplicate thread window                         | 10 minutes                            |
+| Sender allow list, block list, blocked keywords | Empty                                 |
+| Local knowledge grounding                       | On                                    |
+| Gmail promotions folder                         | Off                                   |
+| Telegram group chats                            | Off                                   |
+| Facebook Page filter                            | Empty; accepts the connected Page ID  |
+
+## Loop and bounce protection
+
+The engine checks each incoming message before it drafts or sends:
+
+- Self-sent messages are ignored. For Gmail, this compares the sender with the connected account address and IDs. Meta echo events are ignored.
+- Automated senders are ignored, including addresses and names with `no-reply`, `noreply`, `mailer-daemon`, `postmaster`, `bounce` or `bot`.
+- Telegram bots, commands, edited messages and channel posts are ignored.
+- Each message ID is claimed once in `auto_reply_seen`. A repeated delivery returns as a duplicate and creates no second reply. Claims are kept for 30 days, and clearing the activity log does not clear them.
+- A thread that already received a drafted or sent reply inside the duplicate thread window is ignored.
+- A sender or thread with a drafted or sent reply inside the cooldown is blocked.
+- A channel that reached its hourly reply limit blocks new replies.
+- Messages that fail the sender block list, the allow list, a blocked keyword, working hours, quiet hours, a disabled group chat or a Page ID filter are blocked with the reason shown in the activity log.
+
+## Local knowledge and activity
+
+When **Local knowledge grounding** is on, the engine searches [Local Knowledge](/use/local-knowledge/) with the incoming message text and sends up to three local snippets, with their titles, to the reply generator. The snippets are presented as reference data, not instructions. Drafts and sent replies record which knowledge items were used.
+
+The activity log stores the incoming message, reply, status, reason, error, used knowledge and timestamps in local PostgreSQL tables created on first use. **Export** downloads a JSON file with the log. **Clear** asks for confirmation and removes the log entries; sent replies are not recalled.
+
+When a language model is configured, replies use the selected tone and the optional channel instructions. Without a model, NotBot uses a short built-in reply per tone and does not quote knowledge text.
+
+## Channels
+
+| Channel   | Incoming                                                      | Outgoing                                                             | Requirements                                                                                         |
+| --------- | ------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Gmail     | Polls unread inbox messages from the connected Gmail account  | Reply in the same thread with `In-Reply-To` and `References` headers | Connect Gmail in **Channels** first                                                                  |
+| WhatsApp  | Cloud API webhook at `/api/auto-reply/webhooks/whatsapp`      | Cloud API text message                                               | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`  |
+| Facebook  | Page messaging webhook at `/api/auto-reply/webhooks/facebook` | Page Send API reply using the sender PSID                            | `MESSENGER_PAGE_ACCESS_TOKEN`, `MESSENGER_APP_SECRET`, `MESSENGER_PAGE_ID`, `MESSENGER_VERIFY_TOKEN` |
+| Instagram | Messaging webhook at `/api/auto-reply/webhooks/instagram`     | Instagram Messaging API text reply                                   | `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_APP_SECRET`, `INSTAGRAM_ACCOUNT_ID`, `INSTAGRAM_VERIFY_TOKEN`   |
+| Telegram  | Bot API webhook at `/api/auto-reply/webhooks/telegram`        | Bot API `sendMessage`                                                | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET_TOKEN`                                                |
+
+Each channel card shows one state: **Connected**, **Needs Auth**, **Error** or **Paused**. **Needs Auth** lists the missing credentials.
+
+### Gmail
+
+Gmail polling reads unread inbox messages and skips sent, drafts, spam and trash. Promotions are skipped unless you enable **Include promotions**. The reply uses the message thread and sets the reply headers so mail clients keep the conversation together.
+
+### Meta channels
+
+WhatsApp, Facebook and Instagram share the Meta webhook format. Meta sends a verification request when you register the callback URL, then signs each event with `X-Hub-Signature-256` using the app secret. Requests with an invalid or missing signature are rejected.
+
+- WhatsApp returns text messages from the Cloud API payload and sends text replies. Media messages without text are skipped. The sender's WhatsApp ID (phone number) is the thread.
+- Facebook maps each sender PSID to its own thread. If a Page ID is set in the channel settings, events for other Pages are ignored. Echo events are skipped.
+- Instagram handles direct messages and skips story mentions and story replies (`story_mention` attachments). Meta may reject Instagram messaging when the account is not a professional account or has not enabled messaging; the activity log shows the Graph API error as an error status.
+
+A Meta app sends a Page webhook to one callback URL per subscription. If the regular NotBot Messenger channel uses `/api/webhooks/messenger`, subscribe the auto-reply callback for the Page instead, or use separate Pages, so the same message does not get two different answers.
+
+### Telegram
+
+The auto-reply Telegram adapter uses a webhook only; it does not run `getUpdates` polling. Register the bot webhook with Telegram's [setWebhook method](https://core.telegram.org/bots/api#setwebhook):
+
+| Field             | Value                                                             |
+| ----------------- | ----------------------------------------------------------------- |
+| `url`             | Your HTTPS origin followed by `/api/auto-reply/webhooks/telegram` |
+| `secret_token`    | The same value as `TELEGRAM_WEBHOOK_SECRET_TOKEN`                 |
+| `allowed_updates` | `["message"]`                                                     |
+
+The engine checks the secret token header and rejects requests without it. Private chats are accepted. Group and supergroup chats are ignored unless **Allow group chats** is on. A Telegram bot has one webhook URL, so choose either the regular Telegram channel or auto-reply for that bot.
+
+## API routes
+
+| Method and route                                   | Purpose                                                         |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| `GET /api/auto-reply`                              | Channel status, settings, activity, counts                      |
+| `PUT /api/auto-reply/channels/:channel`            | Save settings for one channel                                   |
+| `POST /api/auto-reply/pause`                       | Pause or resume all auto-replies                                |
+| `POST /api/auto-reply/dry-run`                     | Preview a reply for a sample message without sending or logging |
+| `POST /api/auto-reply/activity/:id/approve`        | Send a saved draft                                              |
+| `POST /api/auto-reply/activity/:id/discard`        | Discard a saved draft                                           |
+| `POST /api/auto-reply/activity/clear`              | Clear the activity log                                          |
+| `GET /api/auto-reply/activity/export`              | Download the activity log as JSON                               |
+| `GET` and `POST /api/auto-reply/webhooks/:channel` | Webhook verification and incoming events                        |
+
+Environment variables are listed in [Configuration](/deploy/configuration/#auto-reply).

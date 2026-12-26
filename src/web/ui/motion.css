@@ -1,0 +1,107 @@
+.ob-glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  overflow: visible;
+}
+.ob-glyph > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.ob-glyph-bounce > img {
+  animation: ob-mascot-hop 1.5s 0.25s var(--ease-enter) infinite;
+  transform-origin: 50% 90%;
+}
+.ob-glyph-thinking > img,
+.ob-glyph-busy > img {
+  animation: ob-mascot-pulse 1.2s ease-in-out infinite;
+  transform-origin: 50% 60%;
+}
+.ob-glyph-waiting > img {
+  animation: ob-mascot-wait 2.4s ease-in-out infinite;
+}
+.ob-glyph-react > img {
+  animation: ob-mascot-react 480ms var(--ease-enter);
+}
+.ob-glyph-react[data-reaction='off'] > img {
+  animation-name: ob-mascot-droop;
+}
+@keyframes ob-mascot-hop {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  38% {
+    transform: translateY(-5%) scaleY(1.04);
+  }
+  65% {
+    transform: translateY(-1%) scaleY(1);
+  }
+}
+@keyframes ob-mascot-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes ob-mascot-wait {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes ob-mascot-react {
+  30% {
+    transform: translateY(-12%) scale(1.12);
+  }
+  60% {
+    transform: translateY(1%) scale(0.96);
+  }
+}
+@keyframes ob-mascot-droop {
+  40% {
+    opacity: 0.7;
+    transform: translateY(4%) scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-glyph *,
+  .ob-glyph *::before,
+  .ob-glyph *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.ob-rise {
+  transition:
+    opacity 220ms var(--ease-enter) var(--rise-delay, 0ms),
+    transform 300ms var(--ease-reveal) var(--rise-delay, 0ms);
+}
+.ob-rise[data-show='false'] {
+  opacity: 0;
+  transform: var(--rise-from, translateY(14px));
+  pointer-events: none;
+}
+@keyframes bot-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes bot-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes bot-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes bot-fade {
+  from {
+    opacity: 0;
+  }
+}

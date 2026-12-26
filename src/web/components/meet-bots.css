@@ -1,0 +1,164 @@
+.dialog-content.meet-bots {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border-radius: var(--dialog-radius);
+  border-top: 3px solid var(--primary);
+  background:
+    linear-gradient(180deg, var(--accent-soft) 0, var(--color-bg-page) 260px) no-repeat,
+    var(--color-bg-page);
+}
+:root[data-theme='dark'] .dialog-content.meet-bots {
+  background:
+    linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--accent-soft) 25%, var(--color-bg-page)) 0,
+        var(--color-bg-page) 260px
+      )
+      no-repeat,
+    var(--color-bg-page);
+}
+.meet-bots .dialog-close {
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+}
+.meet-bots-parade {
+  min-height: 115px;
+  padding-top: 40px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+}
+.meet-bots-parade > div {
+  display: flex;
+  width: max-content;
+  animation: meet-bots-parade 18s linear infinite;
+}
+.meet-bots-walker {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+}
+.meet-bots-walker > span {
+  display: flex;
+  animation: meet-bots-hop 0.9s ease-in-out infinite alternate;
+}
+.meet-bots-walker i {
+  width: 44px;
+  height: 7px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  filter: blur(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .meet-bots-parade > div,
+  .meet-bots-walker > span {
+    animation: none;
+  }
+}
+.meet-bots-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 18px 32px 22px;
+}
+.meet-bots-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.meet-bots-new {
+  padding: 3px 10px;
+  border-radius: var(--control-radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dialog-content.meet-bots .meet-bots-head h2 {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.meet-bots-head p {
+  max-width: 380px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.meet-bots-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+.meet-bots-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.meet-bots-features li > span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 22px;
+  color: var(--color-text);
+}
+.meet-bots-features b {
+  font-weight: 500;
+}
+.meet-bots-features p {
+  margin: 2px 0 0;
+  color: var(--color-text-tertiary);
+  line-height: 1.45;
+}
+.meet-bots-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.meet-bots-actions .button-primary {
+  min-height: 48px;
+  padding: 14px 32px;
+  border-radius: var(--control-radius);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.meet-bots-actions .button-ghost {
+  color: var(--color-text-tertiary);
+}
+.meet-bots-note {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  text-align: center;
+}
+@keyframes meet-bots-parade {
+  to {
+    transform: translateX(-576px);
+  }
+}
+@keyframes meet-bots-hop {
+  to {
+    transform: translateY(-6px);
+  }
+}

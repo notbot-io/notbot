@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "notbot",
+  "version": "1.0.0",
+  "description": "Build, test and run your workflows and agents.",
+  "homepage": "https://github.com/notbot-io/notbot",
+  "license": "Apache-2.0",
+  "extensions": {
+    "io.notbot.notbot": {
+      "app": "./io.notbot.notbot/app.json"
+    }
+  },
+  "author": {
+    "name": "NotBot",
+    "url": "https://github.com/notbot-io/notbot"
+  }
+}

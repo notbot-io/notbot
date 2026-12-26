@@ -1,0 +1,77 @@
+---
+title: Agent controls
+description: Plan goals, watch live work, set per-connector permissions, review approvals, inspect the audit log and build local tools.
+sidebar:
+  order: 12
+---
+
+The **Agent** page at `/agent` holds local controls for multi-step work, safety and extensibility. Every control stays on this computer. Chat remains the main place to ask NotBot for work.
+
+## Goal planner
+
+Open the goal planner from the chat toolbar. Enter a high-level goal such as research, a comparison, an itinerary, inbox triage or a local file/repo task. NotBot creates a short checklist and starts a normal chat run with that plan.
+
+Each step is observable. Use **Pause**, **Resume**, **Retry** or **Cancel** on a plan. Pause and cancel stop the current work through the regular stop path. A plan that waits for an approval or a question says so. Approvals still use the normal trust check: the plan never grants permission on its own.
+
+Long-running jobs appear in the **Activity** pill in the top bar. The drawer lists running, queued and recent completed or stopped tasks, plus the Channels list and a link to the Approval Queue. Active threads and the thread list stay intact while background work runs.
+
+## Live workspace and browser preview
+
+Open the live workspace from the chat toolbar. It shows the current browser frame, active work in this conversation, and the step and tool log.
+
+The panel reads the same local browser session and task events as the rest of NotBot. Browser frames are screenshots from the local browser container. They are not a remote stream. Desktop and app actions stay opt-in and run only in work you started, through the approved local tools and directories.
+
+## Connector permissions
+
+On the **Permissions** tab, choose what each connector may do:
+
+Gmail, Outlook, WhatsApp, Facebook, Instagram, Telegram, Local Knowledge and MCP each have **Read**, **Write** and **Send** toggles. A connector action maps to the matching permission.
+
+A permission that is on follows the normal [trust check](/trust/approvals/). Turn a permission off to make user-started work ask first with the reason **Permission off**. In scheduled, background or event work, a failed permission check refuses the action instead of asking. Turning a permission off does not weaken the trust check: an action still needs your words, a rule or an approval.
+
+**Auto-reply** starts in **Draft Only**. Each channel waits for your approval before sending. See [Auto-Reply](/use/auto-reply/).
+
+## Approval queue
+
+The **Approval Queue** tab shows every pending approval in the current conversation. Each card previews the exact action before it runs: recipient, subject, body, target URL, amount or other impact when supplied. **Decline** leaves everything untouched. **Approve** answers the approval card in chat so the confirmed action runs once.
+
+An approval is bound to its exact action and arguments. A failed or interrupted confirmed action is uncertain and is never re-run automatically. Payments always wait for approval.
+
+## Audit and activity log
+
+The **Audit Log** tab lists audited route calls, approval decisions and recorded tool actions. Entries are append-only: the database refuses updates and deletions. The log stores bounded labels, route names, status codes and outcomes. It does not store message bodies, recipient content, keys or tokens. Secret-looking values are redacted before storage or display.
+
+## Scoped memory
+
+The permissions tab links to **Settings → Memory**. There you can review, confirm, archive, edit or forget learned notes and preferences. Scoped memory never grants permission for an action. See [Memory](/use/memory/).
+
+## Custom local tool builder
+
+The **Tool Builder** tab defines a reusable local tool from JSON or YAML:
+
+- `name`, `description` and `kind` (`read`, `write` or `send`);
+- an `inputSchema` using a JSON Schema subset: property types, descriptions, required fields and `additionalProperties`;
+- a `template` that formats text with `{{field}}` placeholders.
+
+Use **Dry run** with sample JSON input to validate the schema, required fields and rendered output before saving. **Save tool** registers the tool locally. Templates only format text. They cannot run shell commands, read files or call the network.
+
+Local MCP clients can list and call saved tools at `/api/agent/tools/mcp` using the MCP Streamable HTTP JSON-RPC contract and the tools `list` and `call` methods. The endpoint needs the owner key or session cookie, stays bound to localhost and returns rendered text only. Treat the copied example config as a local secret: never share your owner key.
+
+## Agent inbox
+
+The **Agent Inbox** tab creates local ingestion rules of kind webhook or API. Each rule gets a localhost endpoint such as `/api/agent/inbox/incoming/:id`. An incoming request needs the owner key or session cookie.
+
+Incoming items are stored locally with secret-looking values redacted and bounded lengths. They are data, not owner words: arriving items do not start chat turns, run tools or count as permission. Remove items or rules at any time. Nothing is exposed on the public internet.
+
+## Links and domains
+
+The footer uses the canonical open-source links only:
+
+- GitHub: `https://github.com/notbot-io/notbot`
+- Discord: `https://discord.gg/Q25eWxyxU`
+
+Set `NOTBOT_CUSTOM_DOMAIN` to your own future domain. The app and docs configuration use it for absolute links; when it is unset, local links use `http://localhost:3000`.
+
+## No cloud relay
+
+All state above is stored in your local PostgreSQL database or local browser storage. NotBot does not send these controls to a cloud relay. Optional API keys for live connectors and model providers are described in [Configuration](/deploy/configuration/). None are required to use the Agent page itself.

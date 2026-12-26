@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://github.com/notbot-io/notbot/docs/sitemap-index.xml

@@ -1,0 +1,86 @@
+.connector-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.connector-chip[data-state='connected'] {
+  border-color: color-mix(in srgb, var(--success) 35%, transparent);
+  background: var(--success-soft);
+  color: var(--success);
+}
+.connector-chip[data-state='needs_setup'] {
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.connector-chip[data-state='unavailable'] {
+  border-color: color-mix(in srgb, var(--error) 35%, transparent);
+  background: var(--error-soft);
+  color: var(--error);
+}
+.connector-dialog {
+  width: min(500px, calc(100vw - 32px));
+  max-height: min(720px, calc(100dvh - 48px));
+  overflow-y: auto;
+}
+.connector-dialog-heading {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.connector-dialog-logo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--dialog-radius);
+  background: var(--color-bg-raised);
+}
+.connector-dialog-heading h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.connector-dialog-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.connector-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  text-align: left;
+}
+.connector-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.connector-dialog-status {
+  margin: 0 0 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+}
+.connector-channel-dialog .telegram-setup,
+.connector-channel-dialog .whatsapp-setup {
+  margin-top: 4px;
+}
+.connector-channel-dialog .whatsapp-setup-footer {
+  margin-top: 16px;
+}

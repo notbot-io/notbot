@@ -1,0 +1,1145 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { AlertCircle, ListFilter, MessageCircle, Plus, Users, X } from '../ui/icons';
+import type { Configuration, Connection } from '../../shared/contracts';
+import { SetupNotice } from '../components/setup-notice';
+import { ServiceLogo } from '../components/service-logo';
+import { AppConnectionDialog, type AppSignIn } from '../components/app-connection-dialog';
+import { GmailSetupDialog } from '../components/gmail-setup-dialog';
+import {
+  ConnectorBadge,
+  ConnectorDialog,
+  ConnectorLogo,
+  useConnectorList,
+} from '../components/connectors';
+import { isSocialConnectorProvider, type SocialConnectorProvider } from '../../shared/connectors';
+import { AppDiscoveryDialog } from '../components/app-discovery-dialog';
+import { ManualMcpDialog } from '../components/manual-mcp-dialog';
+import { IntegrationCard } from '../components/integration-card';
+import { SearchPicker } from '../ui/search-picker';
+import { Tabs } from '../ui/tabs';
+import { Tooltip } from '../ui/tooltip';
+import { PageHeader } from '../components/page-title';
+import { UpcomingCloudBadge } from '../components/upcoming-cloud';
+import { AppAccountManager } from '../components/app-account-manager';
+import { api, ApiError, errorMessage } from '../lib/api';
+import { connectionUrl, openSignInWindow, readSetup } from '../lib/connection-url';
+import { retiredIntegrationServices } from '../../shared/integrations';
+import { searchApps } from '../lib/app-search';
+import { navigate } from '../lib/navigation';
+import { desktopLinksAvailable, openConnection } from '../lib/desktop';
+import {
+  connectionGroups,
+  connectionIdentity,
+  connectionIssue,
+  removeConnection,
+} from '../lib/secondary-pages';
+import { usePageData } from '../hooks/use-page-data';
+import {
+  analyticsForCurrentSession,
+  appConnectionAnalytics,
+  captureAnalytics,
+} from '../lib/analytics';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  Loading,
+  Notice,
+  SearchField,
+} from '../ui/ui';
+import './apps.css';
+import '../components/app-connection-dialog.css';
+
+function accountLabel(account: Connection) {
+  const identity = connectionIdentity(account);
+  return account.slug === 'notion' && identity.secondary
+    ? `${identity.primary} · ${identity.secondary}`
+    : (identity.secondary ?? identity.primary);
+}
+
+function categoryKey(value: string) {
+  const key = value.trim().toLocaleLowerCase();
+  if (key === 'calendar' || key === 'scheduling & booking') return 'calendar & scheduling';
+  if (key === 'commerce' || key === 'e-commerce' || key === 'ecommerce') return 'commerce';
+  return key;
+}
+
+function categoryLabel(value: string) {
+  const label = value.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+  if (label === 'model context protocol') return 'MCP servers';
+  return `${label.charAt(0).toLocaleUpperCase()}${label.slice(1)}`.replace(
+    /\b(ai|api|crm|erp|hr|it|llm|mcp|pdf|seo|sms|sql|ui|url|ux)\b/gi,
+    (word) => word.toUpperCase(),
+  );
+}
+
+function hasCurrentAccount(group: { accounts: Connection[] }) {
+  return group.accounts.some((account) => account.slug !== 'notion_mcp');
+}
+
+export function Apps({
+  configuration,
+  onAsk,
+}: {
+  configuration?: Configuration;
+  onAsk(text: string): void;
+}) {
+  const {
+    data: connections,
+    error: loadError,
+    loading,
+    refresh,
+    update,
+  } = usePageData<Connection[]>('/api/apps');
+  const {
+    data: catalog,
+    error: catalogError,
+    status: catalogStatus,
+    loading: catalogLoading,
+    refreshing: catalogRefreshing,
+    refresh: refreshCatalog,
+  } = usePageData<Connection[]>('/api/apps/catalog');
+  const {
+    connectors,
+    loading: connectorsLoading,
+    error: connectorsError,
+    reload: reloadConnectors,
+  } = useConnectorList();
+  const [connectorDialog, setConnectorDialog] = useState<SocialConnectorProvider | null>(null);
+  const [connectorNotice, setConnectorNotice] = useState('');
+  const tabsId = useId();
+  const [view, setView] = useState<'all' | 'connected'>('all');
+  const seen = useRef(false);
+  useEffect(() => {
+    if (seen.current) return;
+    seen.current = true;
+    captureAnalytics('tab_viewed', { page: 'apps', tab: view });
+  }, []);
+  const selectView = (next: typeof view) => {
+    if (next !== view) captureAnalytics('tab_viewed', { page: 'apps', tab: next });
+    setView(next);
+  };
+  useEffect(() => {
+    if (loadError || (catalogError && catalogStatus !== 403))
+      captureAnalytics('ui_error', { area: 'apps', action: 'load' });
+  }, [loadError, catalogError, catalogStatus]);
+  const [query, setQuery] = useState('');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState(24);
+  const [error, setError] = useState('');
+  const [disconnectWarnings, setDisconnectWarnings] = useState<
+    Array<{ id: string; service: string; message: string }>
+  >([]);
+  const [announcement, setAnnouncement] = useState('');
+  const [connectedApp, setConnectedApp] = useState('');
+  const [busy, setBusy] = useState('');
+  const [channelChoice, setChannelChoice] = useState<Connection | null>(null);
+  const [signIn, setSignIn] = useState<
+    AppSignIn & {
+      attempt?: string;
+      error?: string;
+      connection: Connection;
+      entry: 'apps' | 'manage';
+      addAccount: boolean;
+      report(): void;
+    }
+  >();
+  const [manualMcp, setManualMcp] = useState(false);
+  const [gmailSetup, setGmailSetup] = useState(false);
+  const manualMcpTrigger = useRef<HTMLButtonElement>(null);
+  const manualMcpOrigin = useRef<HTMLButtonElement | null>(null);
+  const manualMcpAnalytics = useRef<ReturnType<typeof appConnectionAnalytics> | null>(null);
+  function openManualMcp(trigger: HTMLButtonElement) {
+    setConnectedApp('');
+    captureAnalytics('app_connect_clicked', { entry: 'apps', result: 'opened' });
+    manualMcpAnalytics.current = appConnectionAnalytics('apps');
+    manualMcpOrigin.current = trigger;
+    setManualMcp(true);
+  }
+  const [manageService, setManageService] = useState<string | null>(null);
+  const [pointerRestoredService, setPointerRestoredService] = useState<string | null>(null);
+  const [discoveryId, setDiscoveryId] = useState(() =>
+    new URLSearchParams(window.location.search).get('connect'),
+  );
+  useEffect(() => {
+    const sync = () => setDiscoveryId(new URLSearchParams(window.location.search).get('connect'));
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  const page = useRef<HTMLDivElement>(null);
+  const catalogEnd = useRef<HTMLDivElement>(null);
+  const appSearch = useRef<HTMLInputElement>(null);
+  const manageTitle = useRef<HTMLHeadingElement>(null);
+  const manageKeyboard = useRef(false);
+  const dialogService = useRef('');
+  const actionRequest = useRef<AbortController | null>(null);
+  const locked = Boolean(busy);
+  const groups = connectionGroups(connections ?? [], catalog ?? [])
+    .filter((group) => !retiredIntegrationServices.has(group.service.slug))
+    .filter((group) => !isSocialConnectorProvider(group.service.slug))
+    .filter((group) => hasCurrentAccount(group) || group.service.status !== 'not_configured')
+    .map((group) => ({
+      ...group,
+      name: group.service.name,
+      slug: group.service.slug,
+      description: group.service.description ?? '',
+      category: (group.service.categories ?? []).join(' '),
+    }));
+  const managed = groups.find((group) => group.key === manageService);
+  const categories = [
+    ...new Set(groups.flatMap(({ service }) => (service.categories ?? []).map(categoryKey))),
+  ].sort((left, right) => categoryLabel(left).localeCompare(categoryLabel(right)));
+  const search = query.trim().toLocaleLowerCase();
+  const filtered = searchApps(groups, query).filter(
+    (group) =>
+      !selectedCategories.length ||
+      group.service.categories?.some((category) =>
+        selectedCategories.includes(categoryKey(category)),
+      ),
+  );
+  const visibleConnectors = connectors.filter(
+    (connector) =>
+      (view === 'all' || connector.connected) &&
+      (!search ||
+        `${connector.name} ${connector.description}`.toLocaleLowerCase().includes(search)),
+  );
+  const connected = filtered.filter(hasCurrentAccount);
+  const connectedCount =
+    groups.filter(hasCurrentAccount).length + connectors.filter((item) => item.connected).length;
+  const hasFilters = Boolean(search || selectedCategories.length);
+  const empty =
+    view === 'connected'
+      ? !connected.length && !visibleConnectors.length && !connectorsLoading
+      : !filtered.length &&
+        !visibleConnectors.length &&
+        !connectorsLoading &&
+        !catalogLoading &&
+        !catalogError;
+  function toggleCategory(category: string) {
+    setSelectedCategories((current) =>
+      current.includes(category)
+        ? current.filter((value) => value !== category)
+        : [...current, category],
+    );
+    setVisibleCount(24);
+  }
+  function clearCategories() {
+    setSelectedCategories([]);
+    setVisibleCount(24);
+  }
+  function closeSignIn() {
+    actionRequest.current?.abort();
+    actionRequest.current = null;
+    setBusy('');
+    setError('');
+    setAnnouncement('');
+    if (signIn?.outcome === 'connected') setConnectedApp(signIn.name);
+    setSignIn(undefined);
+  }
+  useEffect(() => {
+    const target = catalogEnd.current;
+    if (view !== 'all' || !target || visibleCount >= filtered.length) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleCount(filtered.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setVisibleCount((count) => Math.min(count + 24, filtered.length));
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [filtered.length, visibleCount, query, selectedCategories, view, connections]);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const outcome = url.searchParams.get('connection');
+    if (!outcome) return;
+    if (outcome !== 'connected' && outcome !== 'continued')
+      setError(
+        outcome === 'cancelled'
+          ? 'Connection cancelled. Try again.'
+          : 'The app could not connect. Try again.',
+      );
+    url.searchParams.delete('connection');
+    url.searchParams.delete('service');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+  useEffect(() => () => actionRequest.current?.abort(), []);
+  useEffect(() => {
+    if (!signIn?.url || signIn.outcome) return;
+    const url = signIn.url;
+    const controller = new AbortController();
+    let checking: Promise<boolean> | undefined;
+    let poll: number | undefined;
+    let pairingConfirmed = signIn.pairingConfirmed === true;
+    let failed = false;
+    const settle = (outcome: NonNullable<AppSignIn['outcome']>, error?: string) => {
+      if (controller.signal.aborted) return;
+      controller.abort();
+      if (outcome === 'connected') signIn.report();
+      actionRequest.current?.abort();
+      actionRequest.current = null;
+      setBusy('');
+      setSignIn((current) =>
+        current?.url === url &&
+        current.service === signIn.service &&
+        current.attempt === signIn.attempt
+          ? { ...current, outcome, ...(error ? { error } : {}) }
+          : current,
+      );
+      void refresh();
+    };
+    const read = async () => {
+      try {
+        const { completed, app } = await readSetup(url, controller.signal);
+        if (controller.signal.aborted) return false;
+        if (!completed) {
+          if (app && app.available !== false) {
+            if (app.pairingConfirmed === true && !pairingConfirmed) {
+              pairingConfirmed = true;
+              setSignIn((current) =>
+                !controller.signal.aborted &&
+                current?.url === url &&
+                current.service === signIn.service &&
+                current.attempt === signIn.attempt
+                  ? { ...current, pairingConfirmed: true }
+                  : current,
+              );
+            }
+            return false;
+          }
+          settle(app?.error || failed ? 'failed' : 'unavailable', app?.error);
+          return true;
+        }
+        settle('connected');
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const check = () => {
+      if (controller.signal.aborted) return Promise.resolve(false);
+      checking ??= read().finally(() => {
+        checking = undefined;
+      });
+      return checking;
+    };
+    const schedule = () => {
+      poll = window.setTimeout(() => {
+        void check().finally(() => {
+          if (!controller.signal.aborted) schedule();
+        });
+      }, 5000);
+    };
+    const visible = () => {
+      if (document.visibilityState === 'visible') void check();
+    };
+    visible();
+    schedule();
+    window.addEventListener('focus', visible);
+    document.addEventListener('visibilitychange', visible);
+    const timeout = window.setTimeout(() => {
+      void check().then((completed) => {
+        if (completed || controller.signal.aborted) return;
+        settle('unavailable');
+      });
+    }, 10 * 60_000);
+    const receive = (
+      data: {
+        service?: string | null;
+        attempt?: string;
+        connection?: string;
+        error?: string;
+      } | null,
+    ) => {
+      if (
+        controller.signal.aborted ||
+        !signIn.attempt ||
+        data?.attempt !== signIn.attempt ||
+        (data.service && data.service !== signIn.service) ||
+        !['connected', 'cancelled', 'failed', 'expired'].includes(data.connection ?? '')
+      )
+        return;
+      if (data.connection === 'connected') {
+        void check();
+        return;
+      }
+      if (data.connection === 'failed') {
+        failed = true;
+        if (typeof data.error === 'string' && data.error) {
+          settle('failed', data.error);
+          return;
+        }
+        void read().then((settled) => settled || settle('failed'));
+        return;
+      }
+      settle(data.connection === 'cancelled' ? 'cancelled' : 'unavailable');
+    };
+    const channel =
+      typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('notbot.apps');
+    if (channel) channel.onmessage = (event: MessageEvent) => receive(event.data);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== 'notbot.apps.last' || !event.newValue) return;
+      try {
+        receive(JSON.parse(event.newValue));
+      } catch {}
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type !== 'notbot:app-connection') return;
+      receive(event.data);
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('message', onMessage);
+    return () => {
+      controller.abort();
+      window.clearTimeout(poll);
+      window.clearTimeout(timeout);
+      window.removeEventListener('focus', visible);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('message', onMessage);
+      document.removeEventListener('visibilitychange', visible);
+      channel?.close();
+    };
+  }, [signIn?.url, signIn?.service, signIn?.attempt, signIn?.outcome, refresh]);
+  async function connect(
+    connection: Connection,
+    entry: 'apps' | 'manage',
+    addAccount = false,
+    restarting?: typeof signIn,
+  ) {
+    if (actionRequest.current || locked) return;
+    const capture = analyticsForCurrentSession();
+    const completion = appConnectionAnalytics(entry);
+    capture('app_connect_clicked', { entry, result: 'opened' });
+    const request = new AbortController();
+    const external = desktopLinksAvailable();
+    const popup = external ? null : openSignInWindow(connection, '', 'notbot-connect-app');
+    try {
+      if (popup) {
+        popup.opener = null;
+        popup.document.title = 'Connect to NotBot';
+        popup.document.body.textContent = 'Preparing secure sign-in…';
+      }
+    } catch {}
+    request.signal.addEventListener('abort', () => popup?.close(), { once: true });
+    actionRequest.current = request;
+    dialogService.current = connection.slug.replace(/_mcp$/, '');
+    setBusy(
+      !addAccount && connection.connectionId
+        ? `reconnect:${connection.connectionId}`
+        : `connect:${connection.slug}`,
+    );
+    setError('');
+    setAnnouncement('');
+    setConnectedApp('');
+    const context = {
+      service: connection.slug,
+      name: connection.name,
+      logoUrl: connection.logoUrl,
+      broker: !connection.direct && !connection.accessPaths?.length && connection.slug !== 'gmail',
+      accountLabel: !addAccount && connection.connectionId ? accountLabel(connection) : undefined,
+      connection,
+      entry,
+      addAccount,
+      opened: false,
+      report: completion.complete,
+    };
+    setSignIn(context);
+    try {
+      const result = await api<{ url: string; attempt?: string }>(
+        `/api/apps/${encodeURIComponent(connection.slug)}/connect`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            returnTo: external ? 'desktop' : 'window',
+            ...(restarting?.attempt ? { restartAttempt: restarting.attempt } : {}),
+            ...(addAccount && connection.accessPaths?.length ? { newAccount: true } : {}),
+            ...(!addAccount || connection.accessPaths?.length
+              ? { connectionId: connection.connectionId }
+              : {}),
+          }),
+          signal: request.signal,
+        },
+      );
+      if (request.signal.aborted) throw new DOMException('Cancelled.', 'AbortError');
+      const url = connectionUrl(result.url, window.location.origin);
+      const proposal = new URL(url);
+      if (
+        proposal.origin === window.location.origin &&
+        proposal.pathname === '/apps' &&
+        proposal.searchParams.has('connect')
+      ) {
+        if (
+          proposal.hash ||
+          proposal.searchParams.size !== 1 ||
+          !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(
+            proposal.searchParams.get('connect')!,
+          )
+        )
+          throw new Error('The app sign-in could not be opened. Try again.');
+        popup?.close();
+        completion.transfer(proposal.searchParams.get('connect')!);
+        window.history.pushState(null, '', `${proposal.pathname}${proposal.search}`);
+        setDiscoveryId(proposal.searchParams.get('connect'));
+        setManageService(null);
+        setSignIn(undefined);
+        setBusy('');
+        return;
+      }
+      if (result.attempt !== undefined && !/^[A-Za-z0-9_-]{43}$/.test(result.attempt))
+        throw new Error('The app sign-in could not be opened. Try again.');
+      const pending = { ...context, url, attempt: result.attempt };
+      flushSync(() => setSignIn(pending));
+      let opened = false;
+      if (external) {
+        await openConnection(url);
+        opened = true;
+      } else if (popup && !popup.closed) {
+        popup.location.href = url;
+        opened = true;
+      }
+      if (request.signal.aborted) throw new DOMException('Cancelled.', 'AbortError');
+      setSignIn((current) =>
+        !request.signal.aborted &&
+        current?.url === pending.url &&
+        current.attempt === pending.attempt
+          ? { ...current, opened }
+          : current,
+      );
+      setBusy('');
+    } catch (cause) {
+      popup?.close();
+      if (request.signal.aborted || actionRequest.current !== request) return;
+      setSignIn(
+        restarting && cause instanceof ApiError && cause.status === 409
+          ? restarting
+          : { ...context, outcome: 'failed', error: errorMessage(cause) },
+      );
+      capture('ui_error', { area: 'apps', action: 'connect' });
+      setBusy('');
+    } finally {
+      if (actionRequest.current === request) actionRequest.current = null;
+    }
+  }
+  async function disconnect(connection: Connection) {
+    if (!connection.connectionId || actionRequest.current || busy) return;
+    setConnectedApp('');
+    const capture = analyticsForCurrentSession();
+    const request = new AbortController();
+    actionRequest.current = request;
+    setBusy(`disconnect:${connection.connectionId}`);
+    try {
+      const result = await api<{ ok?: boolean; warning?: string }>(
+        `/api/apps/${encodeURIComponent(connection.slug)}/accounts/${encodeURIComponent(connection.connectionId)}/disconnect`,
+        {
+          method: 'POST',
+          body: '{}',
+          signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
+        },
+      );
+      if (request.signal.aborted) return;
+      if (result?.warning) {
+        const id = connection.connectionId;
+        const service = connection.slug;
+        const label = connectionIdentity(connection).primary || connection.name;
+        const message = label ? `${label}: ${result.warning}` : result.warning;
+        setDisconnectWarnings((current) => [
+          ...current.filter((entry) => entry.id !== id),
+          { id, service, message },
+        ]);
+      }
+      update((current) =>
+        current ? removeConnection(current, connection.connectionId!) : current,
+      );
+      if (managed?.accounts.length === 1) setManageService(null);
+      void refresh();
+    } catch (cause) {
+      if (request.signal.aborted) return;
+      capture('ui_error', { area: 'apps', action: 'disconnect' });
+      void refresh();
+      throw cause;
+    } finally {
+      if (actionRequest.current === request) actionRequest.current = null;
+      if (!request.signal.aborted) setBusy('');
+    }
+  }
+  async function rename(service: string, name: string) {
+    const renamed = await api<{ name: string }>(`/api/apps/mcp/${encodeURIComponent(service)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+      signal: AbortSignal.timeout(15000),
+    });
+    update(
+      (current) =>
+        current?.map((connection) =>
+          connection.slug === service && connection.canRename
+            ? { ...connection, name: renamed.name }
+            : connection,
+        ) ?? null,
+    );
+    void refresh();
+  }
+
+  function restoreAppFocus() {
+    const button = Array.from(
+      page.current?.querySelectorAll<HTMLButtonElement>(
+        '[data-manage-service],[data-connect-service]',
+      ) ?? [],
+    ).find(
+      (candidate) =>
+        candidate.dataset.manageService === dialogService.current ||
+        candidate.dataset.connectService === dialogService.current,
+    );
+    setPointerRestoredService(
+      !manageKeyboard.current && button?.dataset.manageService ? dialogService.current : null,
+    );
+    (button ?? appSearch.current)?.focus({ preventScroll: true });
+  }
+
+  function cards(items: typeof groups, catalogCards = false) {
+    return (
+      <div className={catalogCards ? 'app-grid app-catalog-grid' : 'app-grid'}>
+        {items.map(({ key, service, accounts }) => {
+          const usableNotion =
+            service.slug === 'notion' &&
+            accounts.some((account) => account.slug === 'notion' && !connectionIssue(account));
+          const issue = accounts.some(
+            (account) =>
+              !(usableNotion && account.slug === 'notion_mcp') && connectionIssue(account),
+          );
+          return (
+            <IntegrationCard
+              key={key}
+              id={`app-${key}`}
+              className="app-card"
+              name={service.name}
+              logo={<ServiceLogo {...service} />}
+              description={service.description}
+              badge={
+                service.status === 'not_configured' && (
+                  <Tooltip content="Sign-in unavailable">
+                    <span className="app-card-attention">
+                      <AlertCircle size={14} aria-label="Sign-in unavailable" />
+                    </span>
+                  </Tooltip>
+                )
+              }
+              actions={
+                accounts.length ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="app-manage"
+                    data-manage-service={key}
+                    data-pointer-restored={pointerRestoredService === key || undefined}
+                    aria-label={`Manage ${service.name} accounts (${accounts.length})${issue ? ', sign-in required' : ''}`}
+                    title={`${accounts.length} ${accounts.length === 1 ? 'account' : 'accounts'}${issue ? ' · Sign-in required' : ''} · Manage accounts`}
+                    onKeyDown={() => setPointerRestoredService(null)}
+                    onBlur={() => setPointerRestoredService(null)}
+                    onClick={(event) => {
+                      dialogService.current = key;
+                      manageKeyboard.current = event.detail === 0;
+                      setPointerRestoredService(null);
+                      setError('');
+                      setManageService(key);
+                    }}
+                  >
+                    <Users size={16} aria-hidden="true" />
+                    <span className="app-account-count" aria-hidden="true">
+                      {accounts.length > 99 ? '99+' : accounts.length}
+                    </span>
+                    {issue && <span className="app-account-attention" aria-hidden="true" />}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="app-connect"
+                    data-connect-service={key}
+                    aria-label={`Connect ${service.name}`}
+                    aria-busy={busy === `connect:${service.slug}`}
+                    disabled={service.status === 'not_configured' || locked}
+                    onClick={() =>
+                      service.slug === 'whatsapp'
+                        ? setChannelChoice(service)
+                        : void connect(service, 'apps')
+                    }
+                  >
+                    {busy === `connect:${service.slug}` ? 'Opening…' : 'Connect'}
+                  </Button>
+                )
+              }
+            />
+          );
+        })}
+      </div>
+    );
+  }
+  return (
+    <div className="apps-route">
+      <PageHeader path="/apps" large>
+        <SearchField
+          className="page-header-search"
+          inputRef={appSearch}
+          type="search"
+          aria-label="Search apps"
+          placeholder="Search apps"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setVisibleCount(24);
+          }}
+          onClear={() => {
+            setQuery('');
+            setVisibleCount(24);
+          }}
+        />
+        <Button
+          ref={manualMcpTrigger}
+          variant="outline"
+          size="sm"
+          onClick={(event) => openManualMcp(event.currentTarget)}
+        >
+          <Plus size={16} aria-hidden="true" />
+          Connect MCP
+        </Button>
+      </PageHeader>
+      <div className="content-page secondary-page apps-page" ref={page}>
+        <div className="sr-only" role="status" aria-live="polite">
+          {announcement}
+        </div>
+        {configuration && <SetupNotice configuration={configuration} />}
+        {connectedApp && (
+          <Notice kind="success" onDismiss={() => setConnectedApp('')}>
+            {connectedApp} connected.
+            <div className="notice-actions">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  captureAnalytics('app_connection_chat_requested');
+                  navigate('/');
+                }}
+              >
+                Open chat
+              </Button>
+            </div>
+          </Notice>
+        )}
+        {disconnectWarnings.map((entry) => (
+          <Notice
+            key={entry.id}
+            kind="info"
+            onDismiss={() =>
+              setDisconnectWarnings((current) => current.filter((item) => item.id !== entry.id))
+            }
+          >
+            {entry.message}
+          </Notice>
+        ))}
+        {error && <Notice onDismiss={() => setError('')}>{error}</Notice>}
+        {connectorNotice && (
+          <Notice kind="success" onDismiss={() => setConnectorNotice('')}>
+            {connectorNotice}
+          </Notice>
+        )}
+        {loadError && (
+          <Notice>
+            {loadError}{' '}
+            {!connections && (
+              <Button variant="ghost" size="sm" disabled={loading} onClick={() => void refresh()}>
+                Retry
+              </Button>
+            )}
+          </Notice>
+        )}
+        {!connections ? (
+          loading ? (
+            <Loading label="Checking apps…" />
+          ) : null
+        ) : (
+          <>
+            <div className="apps-toolbar">
+              <Tabs
+                id={tabsId}
+                panelId={`${tabsId}-panel`}
+                className="apps-views"
+                label="App views"
+                value={view}
+                items={[
+                  { value: 'all', label: 'All', count: groups.length + connectors.length },
+                  { value: 'connected', label: 'Connected', count: connectedCount },
+                ]}
+                onValueChange={(value) => {
+                  selectView(value);
+                  setVisibleCount(24);
+                }}
+              />
+              <SearchPicker
+                multiple
+                triggerLabel="Categories"
+                icon={<ListFilter size={16} aria-hidden="true" />}
+                className="app-category-trigger"
+                value={selectedCategories}
+                options={categories.map((value) => ({ value, label: categoryLabel(value) }))}
+                labels={{
+                  choose: 'Filter by categories',
+                  search: 'Search categories',
+                  placeholder: 'Search categories',
+                  clear: 'Clear category search',
+                  list: 'App categories',
+                  empty: 'No matching categories.',
+                }}
+                onChange={(values) => {
+                  setSelectedCategories(values);
+                  setVisibleCount(24);
+                }}
+              />
+            </div>
+            {selectedCategories.length > 0 && (
+              <div className="app-category-filters" aria-label="Selected categories">
+                {selectedCategories.map((name) => (
+                  <Button
+                    key={name}
+                    variant="secondary"
+                    size="sm"
+                    className="app-category-chip"
+                    aria-label={`Remove ${categoryLabel(name)} filter`}
+                    onClick={() => toggleCategory(name)}
+                  >
+                    <span>{categoryLabel(name)}</span>
+                    <X size={14} aria-hidden="true" />
+                  </Button>
+                ))}
+                <Button variant="ghost" size="sm" onClick={clearCategories}>
+                  Clear all
+                </Button>
+              </div>
+            )}
+            <div
+              className="apps-results"
+              role="tabpanel"
+              id={`${tabsId}-panel`}
+              aria-labelledby={`${tabsId}-${view}`}
+              tabIndex={0}
+            >
+              {view === 'all' && connectorsError && (
+                <Notice>
+                  Connectors could not be loaded. {connectorsError}{' '}
+                  <Button variant="ghost" size="sm" onClick={() => void reloadConnectors()}>
+                    Retry
+                  </Button>
+                </Notice>
+              )}
+              {visibleConnectors.length > 0 && (
+                <section className="apps-connector-section" aria-labelledby="apps-connectors-title">
+                  <div className="apps-section-heading">
+                    <h2 id="apps-connectors-title">Messaging and social</h2>
+                    <p>
+                      Connect locally on this computer. Cloud sync <UpcomingCloudBadge />
+                    </p>
+                  </div>
+                  <div className="app-grid app-connector-grid">
+                    {visibleConnectors.map((connector) => (
+                      <IntegrationCard
+                        key={connector.provider}
+                        id={`app-connector-${connector.provider}`}
+                        className="app-card app-connector-card"
+                        name={connector.name}
+                        logo={<ConnectorLogo provider={connector.provider} />}
+                        description={connector.description}
+                        detail={connector.detail}
+                        badge={<ConnectorBadge connector={connector} />}
+                        actions={
+                          <Button
+                            variant={connector.connected ? 'ghost' : 'outline'}
+                            size="sm"
+                            className="app-connect"
+                            data-connector-service={connector.provider}
+                            aria-label={`${connector.connected ? 'Manage' : 'Connect'} ${connector.name}`}
+                            disabled={connector.state === 'unavailable' || locked}
+                            onClick={() => {
+                              setError('');
+                              setConnectorNotice('');
+                              setConnectorDialog(connector.provider);
+                            }}
+                          >
+                            {connector.connected
+                              ? 'Manage'
+                              : connector.state === 'needs_setup'
+                                ? 'Finish setup'
+                                : 'Connect'}
+                          </Button>
+                        }
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+              {view === 'all' && catalogError && (
+                <Notice>
+                  More apps could not be loaded. {catalogError}{' '}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={catalogLoading || catalogRefreshing}
+                    onClick={() => void refreshCatalog()}
+                  >
+                    Retry
+                  </Button>
+                </Notice>
+              )}
+              {view === 'connected' && connected.length > 0 && cards(connected)}
+              {view === 'all' && filtered.length > 0 && (
+                <>
+                  {cards(filtered.slice(0, visibleCount), true)}
+                  {filtered.length > visibleCount && (
+                    <div className="app-catalog-end" ref={catalogEnd} aria-hidden="true" />
+                  )}
+                </>
+              )}
+              {view === 'all' && catalogLoading && filtered.every(hasCurrentAccount) && (
+                <Loading label="Loading more apps…" />
+              )}
+              {empty && (
+                <div className="apps-empty">
+                  <h2>
+                    {hasFilters
+                      ? view === 'connected'
+                        ? 'No connected apps found'
+                        : 'No apps found'
+                      : view === 'connected'
+                        ? 'No connected apps yet'
+                        : 'No apps available'}
+                  </h2>
+                  <p>
+                    {hasFilters
+                      ? 'Try a different search or clear your filters.'
+                      : view === 'connected'
+                        ? 'Connect your first app to use it with NotBot.'
+                        : 'Reload the catalog to check for available apps.'}
+                  </p>
+                  <Button
+                    variant="outline"
+                    disabled={view === 'all' && !hasFilters && catalogRefreshing}
+                    onClick={() => {
+                      if (hasFilters) {
+                        setQuery('');
+                        clearCategories();
+                        appSearch.current?.focus();
+                      } else if (view === 'connected') {
+                        setView('all');
+                        setVisibleCount(24);
+                        document.getElementById(`${tabsId}-all`)?.focus();
+                      } else {
+                        void refreshCatalog();
+                        appSearch.current?.focus();
+                      }
+                    }}
+                  >
+                    {hasFilters
+                      ? selectedCategories.length
+                        ? 'Clear filters'
+                        : 'Clear search'
+                      : view === 'connected'
+                        ? 'Browse apps'
+                        : catalogRefreshing
+                          ? 'Reloading…'
+                          : 'Reload apps'}
+                  </Button>
+                </div>
+              )}
+              {view === 'all' && !catalogLoading && !catalogError && (
+                <IntegrationCard
+                  id="app-connection-help"
+                  className="app-connection-help"
+                  name="Connect another tool"
+                  logo={<MessageCircle aria-hidden="true" />}
+                  description="Tell NotBot what you use and get help setting it up."
+                  actions={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        onAsk(
+                          query.trim()
+                            ? `Help me connect ${query.trim()}. Guide me through setting it up.`
+                            : 'Help me connect a tool. Ask me which tool I want to connect, then guide me through setting it up.',
+                        )
+                      }
+                    >
+                      Ask NotBot
+                    </Button>
+                  }
+                />
+              )}
+            </div>
+          </>
+        )}
+        <Dialog
+          open={Boolean(channelChoice)}
+          onOpenChange={(open) => !open && setChannelChoice(null)}
+        >
+          <DialogContent className="app-connect-dialog">
+            <div className="app-connect-heading">
+              <span className="app-connect-logo" aria-hidden="true">
+                <img src="/logos/whatsapp.svg" alt="" width={36} height={36} />
+              </span>
+              <DialogTitle>Chat with NotBot on WhatsApp?</DialogTitle>
+              <DialogDescription>
+                To message NotBot from your own WhatsApp, link it in Channels. Here you can instead
+                connect a WhatsApp Business account, so NotBot can send messages from that business.
+                It needs a Meta Business account.
+              </DialogDescription>
+            </div>
+            <div className="app-connect-actions">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const connection = channelChoice;
+                  setChannelChoice(null);
+                  if (connection) void connect(connection, 'apps');
+                }}
+              >
+                Connect a Business account
+              </Button>
+              <Button
+                onClick={() => {
+                  analyticsForCurrentSession()('app_connect_clicked', {
+                    entry: 'apps',
+                    result: 'channels',
+                  });
+                  setChannelChoice(null);
+                  navigate('/channels?connect=whatsapp');
+                }}
+              >
+                Open Channels
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+        {connectorDialog && (
+          <ConnectorDialog
+            provider={connectorDialog}
+            connector={connectors.find((item) => item.provider === connectorDialog)}
+            onClose={() => {
+              setConnectorDialog(null);
+              void reloadConnectors();
+            }}
+            onChanged={() => void reloadConnectors()}
+            onNotice={(message) => {
+              setConnectorNotice(message);
+              setConnectorDialog(null);
+              void reloadConnectors();
+            }}
+          />
+        )}
+        <AppConnectionDialog
+          signIn={signIn}
+          opening={Boolean(busy)}
+          error={signIn?.error}
+          onClose={closeSignIn}
+          onRetry={() => {
+            if (!signIn) return;
+            const { connection, entry, addAccount } = signIn;
+            closeSignIn();
+            void connect(connection, entry, addAccount, signIn.outcome ? undefined : signIn);
+          }}
+          onSetupGuide={() => {
+            closeSignIn();
+            setGmailSetup(true);
+          }}
+          onOpened={() =>
+            setSignIn((current) =>
+              current && current === signIn ? { ...current, opened: true } : current,
+            )
+          }
+          finalFocus={false}
+          onClosed={() => {
+            if (!managed?.accounts.length) restoreAppFocus();
+          }}
+        />
+        {gmailSetup && <GmailSetupDialog onClose={() => setGmailSetup(false)} />}
+        <AppAccountManager
+          group={managed}
+          suspended={Boolean(signIn) || Boolean(discoveryId)}
+          busy={locked}
+          warnings={
+            managed
+              ? disconnectWarnings.filter((entry) => entry.service === managed.service.slug)
+              : undefined
+          }
+          onDismissWarning={(id) =>
+            setDisconnectWarnings((current) => current.filter((item) => item.id !== id))
+          }
+          titleRef={manageTitle}
+          onDismissError={() => setError('')}
+          onClose={() => setManageService(null)}
+          onConnect={(account, addAccount) => void connect(account, 'manage', addAccount)}
+          onDisconnect={disconnect}
+          onRename={managed?.service.canRename ? rename : undefined}
+          onRestoreFocus={restoreAppFocus}
+          onKeyboard={() => {
+            manageKeyboard.current = true;
+          }}
+        />
+        {manualMcp && (
+          <ManualMcpDialog
+            onClose={() => {
+              manualMcpAnalytics.current = null;
+              setManualMcp(false);
+            }}
+            onCreated={(id) => {
+              manualMcpAnalytics.current?.transfer(id);
+              manualMcpAnalytics.current = null;
+              window.history.pushState(null, '', `/apps?connect=${id}`);
+              dialogService.current = '';
+              setDiscoveryId(id);
+              setManualMcp(false);
+            }}
+            returnFocus={() => manualMcpOrigin.current ?? manualMcpTrigger.current}
+          />
+        )}
+        {discoveryId && (
+          <AppDiscoveryDialog
+            key={discoveryId}
+            id={discoveryId}
+            returnFocus={() =>
+              Array.from(
+                page.current?.querySelectorAll<HTMLButtonElement>(
+                  '[data-manage-service],[data-connect-service]',
+                ) ?? [],
+              ).find(
+                (button) =>
+                  button.dataset.manageService === dialogService.current ||
+                  button.dataset.connectService === dialogService.current,
+              ) ??
+              manualMcpOrigin.current ??
+              manualMcpTrigger.current
+            }
+            onClose={() => {
+              window.history.replaceState(null, '', '/apps');
+              setDiscoveryId(null);
+              void refresh();
+            }}
+            onConnected={(name) => {
+              window.history.replaceState(null, '', '/apps');
+              setDiscoveryId(null);
+              setConnectedApp(name);
+              void refresh();
+              void refreshCatalog();
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

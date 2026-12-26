@@ -1,0 +1,126 @@
+---
+title: Your first conversation
+description: Get through NotBot's onboarding, start your first task and learn what happens when NotBot needs you.
+sidebar:
+  order: 4
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+This page walks you through NotBot's onboarding, your first tasks and what to do when NotBot needs you.
+
+## Onboarding at a glance
+
+NotBot opens onboarding the first time you set up an assistant. After the welcome screen, NotBot starts preparing its private computer in the background while you optionally connect email, tell it a bit about yourself, choose an AI provider if none is set up yet, choose whether NotBot can notify you, decide whether to share conversation traces where they're available, and optionally leave an email address for updates. If you connected email, NotBot reads a small sample of it in the meantime to suggest first ideas in chat.
+
+For a local desktop assistant, you connect accounts while NotBot prepares its computer. When you connect to a server, setup and saved connections belong to that server. A server that already completed onboarding opens your existing chat.
+
+```mermaid
+flowchart TD
+  start[Welcome] --> email[Email or skip]:::muted
+  email --> about[About you<br/>or skip]:::muted
+  about --> model[Connect a model<br/>if needed]:::accent
+  model --> notify[Notifications<br/>or not now]:::muted
+  notify --> privacy[Help improve NotBot<br/>if relevant]:::muted
+  privacy --> join[Email updates<br/>or skip]:::muted
+  join --> chat([Why NotBot and<br/>first ideas in chat]):::go
+```
+
+## Go through onboarding
+
+<Steps>
+
+1. **Choose your assistant.** The welcome screen shows what sets NotBot apart, including that NotBot checks your connected apps in the background with your model, so those checks count as model usage. Select **Get started**. The line at the bottom of the screen says this accepts the NotBot Terms of Use and links them, the Privacy Policy and how NotBot uses your data. In the desktop app, select **Connect to a server** instead to use an existing assistant. The desktop app starts preparing its private computer as soon as the welcome screen opens, and the web app as soon as you continue. If the desktop app isn't ready to save your choices yet, it shows a loading screen with the current setup stage. Onboarding opens as soon as it can save them, while the workspace and browser continue preparing in the background.
+
+2. **Connect email (optional).** Select **Connect via Composio** next to **Gmail** or **Outlook**, then sign in and review the permissions, or select **Continue without email** to move to the next setup step. You can connect email later from **Apps**. Google or Microsoft asks you to allow [Composio](/connect/apps/), the service NotBot uses to connect apps, as the note under the buttons says. Setup continues after the connection is confirmed. Once you've also answered or skipped the About you questions, NotBot starts reading a small sample of recent email in the background to learn what you work on and suggest first ideas. From that sample it keeps only the names of apps that send you notifications, never the email itself. Failed sign-in does not erase your earlier progress. If you go **Back**, **Manage** opens the same account manager as Apps.
+
+3. **Tell NotBot about yourself (optional).** NotBot asks where you'd like its help, what you do, how big your company is, and what you'd like to take off your plate. You can choose more than one role and more than one task, or choose **Something else** to type your own. Outside **Mostly personal life**, if you run a business, freelance, or work at an agency, NotBot also asks whether the help is for you, your clients, or both. **Mostly personal life** still asks what you do but skips that question and the company-size question. **Not now** skips a question, and the pen next to an answer lets you change it. If memory is on, NotBot saves your answers as one note in [Memory](/use/memory/) and uses them for your first ideas in chat. Anything you type that looks like a password, key, or card number is left out. When **Share usage data** is on, NotBot says before the first question that your answers reach the NotBot team as usage data. It saves the fixed choices on the analytics ID's profile and never includes what you type in **Something else**; see [Analytics](/deploy/analytics/). If NotBot cannot confirm analytics received the choices, select **Continue without retrying** to move on, or **Retry sharing** to try again. The first attempt may already have reached analytics.
+
+4. **Connect a model (only if none is set up).** Choose a provider, or select **More providers** to search all supported services. The **OpenAI** row notes that you can sign in with a ChatGPT Plus or Pro plan at no extra cost. See [Connect a model](/connect/models/) for required credentials and cloud settings. NotBot skips this step when the selected model is available and has no known connection issue. This also applies to models configured through server environment variables.
+
+   To use an [OpenAI-compatible model server](/connect/local-models/), choose **Your own server** and enter an address reachable from NotBot's server. Choose a model if prompted, then select **Continue**. NotBot checks the model in the background. You can finish setup while it runs. Chat shows the result if the connection needs attention.
+
+   If the selected model's last request failed, setup tells you. Select **Details** to read the service's reason. Model status updates when NotBot reports a change or you return to its window. If a failure is reported before you reach the model step, NotBot includes that step when you continue. You stay on your current screen. You can choose another model or provider. NotBot keeps the model step visible when you return to setup with a known failure. You can still continue with the selected model, unless the service rejected its key or sign-in with HTTP 401; then setup asks you to add the connection again. A saved connection does not prove that a request will succeed.
+
+   While setting up a provider, **Back** returns to the provider list. From that list, **Back** returns to About you.
+
+5. **Notifications (optional).** NotBot asks whether it can let you know when something is ready while you're away, and shows an example of its banner. Select **Turn on notifications** or **Not now**. NotBot changes nothing until you choose. After you turn them on, the step says "Notifications are on." and **Continue** moves on. In the desktop app, turning them on also shows a "Notifications are on." banner, silent unless **Play a sound** is on, and macOS may ask you to allow NotBot. If NotBot can't read its saved settings, the button says **Try again** and reads them again before saving anything. In the web app, your browser asks for permission, and notifications arrive only while the NotBot tab is open. If you block the request, the step says how to allow it and you can select **Not now** to continue. NotBot skips this step when notifications are already on, or when the browser can't show them or has blocked them. You can change the choice later in **Settings → Notifications**. Turning on notifications doesn't authorize app monitoring or scheduled work.
+
+6. **Help improve NotBot.** NotBot asks whether you'll share conversation traces, and says that it shares basic usage data, which is on by default. Select **Share traces** or **Not now**; either one saves your choice and continues, and traces stay off unless you share them. To see what each one includes and what's never shared, select **How NotBot uses your data**. You can change both later in **Settings → Privacy & data**; see [What NotBot shares with notbot](/trust/privacy/#what-notbot-shares-with-notbot). Where traces aren't available, this step only says that usage data is shared and offers **Continue**. NotBot skips this step when traces aren't available and usage data isn't shared.
+
+7. **Email updates (optional).** NotBot does not require an account. Where the email option is available, enter an address and tick the consent box if you want notbot GmbH to email you about NotBot and other notbot products. The box also says that notbot links your email to your NotBot usage data. A line below it explains how to unsubscribe and unlink your email. **Start chatting**, or **Continue** in the desktop app, submits the address and finishes setup. Leave the address blank, or select **Skip**, to finish without submitting it. If submission fails, choose **Try again** or **Continue without subscribing**. While **Share usage data** is on, NotBot stores the submitted address and consent record on a PostHog person profile linked to this installation's usage. It also sends them to notbot's Customer.io Labs workspace, with fixed About you choices only if you shared those successfully. Submitting the form creates or updates an unverified Customer.io profile and sends no email. A submission already in flight may finish after **Share usage data** is turned off. Updates require a later email confirmation flow. To stop future emails, use the unsubscribe link in each email. To unlink your email from your usage data, write to privacy@notbot.local. Discord and the notbot Labs forum are secondary links here and are also in **Settings → General**. This step also says that **Report bug** at the top of the chat takes problems, ideas and feature requests.
+
+</Steps>
+
+Setup finishes after the last step in the web app or a desktop client connected to a server. For a local assistant, NotBot also turns on **Open at login** so it's ready when you sign in to your computer. You can turn it off in **Settings → General**. If its computer is still preparing, NotBot shows a loading screen and opens chat when ready. Finishing setup always opens chat, even while first ideas are still being prepared. A startup failure offers **Try again** without clearing your connections. If workspace preparation fails, NotBot shows the error returned by the service. Select **Details** for its HTTP status, when available. Retrying clears that error while NotBot checks readiness again. If setup needs a model connection, NotBot sends you back to that step.
+
+You can add more later from **Apps** and **Channels** in the sidebar. See [Connect apps](/connect/apps/) and [Channels](/use/channels/).
+
+To revisit setup in your browser, open `/onboarding?replay=1` on your NotBot address. This returns to Welcome while keeping saved connections and settings.
+
+In the desktop app, **Replay onboarding** opens setup again without deleting saved connections or preferences. While first setup is still running, it returns to your current step. Finishing setup opens chat rather than following links received during setup, including the Apps return link from sign-in. For a separate empty test install on a Mac, use the [Mac test installer](/contribute/desktop-releases/#test-a-local-mac-build); it creates a new isolated profile.
+
+## Start your first task
+
+NotBot opens the conversation with a short hello. Once you've sent a message, NotBot doesn't post the hello or idea cards, even when you replay onboarding. Ask for a task directly, choose an idea, or say hello in your language. There is no required interview. What you share follows the normal chat memory settings.
+
+When you greet NotBot, test the chat, or ask what it can do, it offers one small task you can start now. It uses your stated goals, current work, and available tools. It explains the result and why it helps, then asks one easy question. If you ask what it can do before connecting any app, it also says that connecting email or a calendar lets it work with those apps. When it needs no more information, reply choices let you start or get another idea. For example, it can check recent email and return links to messages that need your reply. A clear yes to that offer starts the work. NotBot checks the result and delivers it before it offers recurring work, unless you asked for a schedule.
+
+If you upload a file without text, NotBot uses the instructions you already gave. It asks one specific question when your intent is unclear. Say **continue** to resume unfinished work. NotBot checks the context or history before it asks which task you mean.
+
+NotBot then shows three idea cards: one to do once and two that repeat. When your connected tools, such as email, have useful recent activity, the first two are based on a small sample of it; otherwise they're general suggestions. NotBot's message above them says where it looked. When memory is on, the third is a repeating idea that follows what you said you want off your plate during setup, such as a Monday news scan if you chose research. An email or calendar idea appears only when that app is connected. If you skipped that question or memory is off, it's a morning brief on your day. A picked idea might be an upcoming meeting to prepare for, a conversation waiting on you, or a recurring report. Meeting suggestions use the current time and, when known, your time zone to avoid preparation for events that have already started, ended, or been cancelled. It uses only available read operations and respects your rules. Preparing suggestions never sends messages, changes your accounts, or starts ongoing work. NotBot checks the exact account again before each read and before it shows the cards. The short summary it writes from the sample is used only for these cards and never saved to memory.
+
+If a tool can't be read or has nothing useful to surface, NotBot suggests work without claiming it found something. You can ignore the cards and type any request.
+
+Under the cards, NotBot says you can ask it for more ideas. If you get notification email from apps you haven't connected, such as Slack or Linear, it names up to three of them in the same message, each with its icon. It names only apps you can connect in your NotBot; others are left out. It keeps only the app names, never the email. Select an app's name to start its normal sign-in; nothing connects until you do. An app leaves the message once it's connected. With those apps connected, NotBot can help with what happens there too. You can ask for ideas without connecting another app. NotBot uses your stated goals, work already in the conversation, or a small recent sample from a relevant connected app. It recommends a task and names the result you would get. You can also ask for more choices or a detailed overview.
+
+New connections are optional. If an app is empty or cannot be read, NotBot says what it could not check and suggests work with text, files or public sources instead. It names any input it needs. Asking for ideas does not start a task, save drafts, create a schedule or connect an app. Choose a specific offer to start it. NotBot then does the work and delivers the result through the normal approval and private sign-in checks.
+
+The whole card is the button. A card that works in one of your tools shows that tool's logo under its title, and a card that repeats shows **Repeats**. Select a card to send its title to NotBot as your message. The card shows **On it…** while its turn or saved task works. It shows **Waiting for you** when that work needs your attention. **Waiting** means a saved task waits for someone or something else. **Done** or **Set up** means its saved tasks are complete. **Request sent** means the chat turn ended without a saved task. Read the delivered result to check what NotBot completed.
+
+NotBot keeps the saved tasks started from these cards available with recent tasks, so a card can still show completion when you return to the first conversation later.
+
+If you go quiet in your first week, NotBot can post one short message 2 to 3 minutes after its last answer. When NotBot has just done some work for you, it first looks for one natural next step on that same work, such as checking again every week for something you asked it to check once, and offers that in a sentence or two. To find it, NotBot's model reads the latest messages of the chat. That read adds nothing to memory; only the message NotBot posts is kept, in the chat. When there is no such step, it offers up to two ideas you haven't tried. It starts with ideas that came from something it read in one of your apps, and puts one that would run every day or every weekday first, so a result usually comes the next day. The second is often a different kind, such as one it can do now next to one that repeats. When none is left, it offers the idea on your cards that follows your setup answers. Two ideas are a numbered list in the message, not cards. Reply with a number, or in your own words, to start one. When only one idea is left, NotBot says it in a sentence and asks whether to start; answer yes or no in your own words. Where it can, NotBot words each idea as something it can do for you, such as "send you a weekly digest"; otherwise it shows the idea's title. NotBot writes the message and the ideas in the language of your chat. To do that, its model reads the start of your latest message and of NotBot's latest message. If that fails, the message is in English. NotBot reads your answer like any other message, and the work is your own request and goes through the usual approval checks. NotBot sends at most three of these messages in your first week and at most one a day, only in NotBot's chat. It never offers an idea you already started or one it already offered, and it sends the next one only after you've written again. It sends nothing after you clear or reset the chat, or while its last message is a question with reply choices. It waits while NotBot is still working on a request or a task, during quiet hours, and while your monthly spending limit is reached. If no idea is left, it sends nothing.
+
+If you connect Gmail in your first week, NotBot reads a small recent sample of it, the same way it does for your first idea cards, and adds what it finds to these ideas. Once the chat has been quiet for 2 to 3 minutes after that, it posts one message that says Gmail is connected and lists up to three numbered ideas from your email. Reply with a number to start one, or tell NotBot to dig deeper and it looks again for more ideas, as it does whenever you ask for ideas. If you get notification email from apps you haven't connected, NotBot names up to three of them right under that message, as it does under your first idea cards. Select an app's name to start its normal sign-in. NotBot doesn't do this for other apps you connect later. This message doesn't count toward the three above and can arrive on a day NotBot already sent one. NotBot doesn't read it while your monthly spending limit is reached, and it sends nothing if it found nothing to suggest.
+
+You can get useful work without connected apps. For example, paste three supplier quotes and ask NotBot to compare their prices and delivery times. Include your deadline and ask for a recommendation. Check the delivered comparison in chat. A starting card or an acknowledgement is not the result.
+
+Use **Report bug** in chat to report a problem. The same dialog takes ideas and other feedback. New setup does not open a feedback hint over your first result.
+
+:::note[A card isn't your permission]
+The card's words are NotBot's, not yours. They can't on their own approve sending something to other people or deleting data, now or in a schedule the card set up.
+:::
+
+## Write a good first request
+
+- **Say what done looks like:** "Compare these three suppliers and put the price and delivery time in a table."
+- **Name the account or site:** "Download last month's invoice from billing.example.com with my saved login."
+- **Say whether to send or draft:** "Draft a reply to the Northstar quote. Don't send it."
+- **Ask for a schedule in plain words:** "Every Monday at 9 am, send me a summary of new client email."
+
+You can keep writing while NotBot works. NotBot reads new messages before its next step.
+
+## When NotBot needs you
+
+| NotBot needs                    | What you see                                                       | What you do                              |
+| ---------------------------- | ------------------------------------------------------------------ | ---------------------------------------- |
+| A choice or a missing detail | A question in the chat                                             | Reply in the chat                        |
+| Your OK for an action        | "Reply yes to go ahead, no to skip it, or tell me what to change." | Reply **yes** or **no**                  |
+| A sign-in or code            | The website's own page in a live browser view in chat              | Sign in, then select **Return to NotBot**   |
+| A card security code         | A private **Approve payment** form                                 | Enter it in the form, not the chat       |
+| You to use a website         | A live browser view in chat                                        | Take over, then select **Return to NotBot** |
+
+A password you type on the page, and what you type in a private form, go to the website, not to the model. NotBot never asks for a password, code, card number or API key in the chat. See [Approvals and the trust check](/trust/approvals/) and [Vault](/trust/vault/).
+
+## Stop NotBot
+
+To stop NotBot, select **Stop**, the square button next to the send button. It shows while NotBot is working. NotBot stops the current work and cancels anything still queued. Stopping can't undo an action that already started, such as an email that's already on its way.
+
+## Related resources
+
+- [What is NotBot](/get-started/what-is-notbot/)
+- [Key concepts](/get-started/glossary/)
+- [Chat with NotBot](/use/chat/)
+- [Connect a model](/connect/models/)
+- [Trust and Vault](/trust/)

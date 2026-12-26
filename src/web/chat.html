@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google" content="notranslate" />
+    <meta name="theme-color" content="#f3f8fd" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="NotBot is a local-first personal assistant that keeps your work on your computer."
+    />
+    <meta property="og:title" content="NotBot" />
+    <meta property="og:description" content="Your local-first assistant." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script src="/theme-init.js"></script>
+    <title>NotBot</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <template id="opening">
+      <main class="opening-chat" data-analytics-private>
+        <header><img alt="" width="28" height="28" src="/notbot-mark.png" /> NotBot</header>
+        <section aria-label="Recent messages"></section>
+        <div>
+          <div></div>
+          <span role="status" id="composer-keyboard-hint"></span>
+          <button type="button">Send</button>
+        </div>
+      </main>
+    </template>
+    <script type="module" src="./opening.ts"></script>
+  </body>
+</html>

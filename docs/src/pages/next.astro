@@ -1,0 +1,552 @@
+---
+import { Image } from 'astro:assets';
+import notbotStamp from '../assets/preview/notbot-avatar.webp';
+import '../styles/notbot.css';
+import notbotLogo from '../assets/landing/notbot-logo.svg?url';
+import githubIcon from '../assets/landing/github.svg?url';
+import appleIcon from '../assets/landing/apple.svg?url';
+import windowsIcon from '../assets/landing/windows.svg?url';
+import chatBubbleIcon from '../assets/landing/chat-bubble.svg?url';
+import eyesIcon from '../assets/landing/eyes.svg?url';
+import pencilComposeIcon from '../assets/landing/pencil-compose.svg?url';
+import graduationCapIcon from '../assets/landing/graduation-cap.svg?url';
+import downloadIcon from '../assets/landing/download.svg?url';
+import heroVideoPoster from '../assets/landing/update-video-poster.jpg';
+import socialImage from '../assets/landing/og.png';
+import ApproveEachDemo from '../components/preview/demos/approve-each-demo.astro';
+import SharedMemoryDemo from '../components/preview/demos/shared-memory-demo.astro';
+import ConversationDemo from '../components/preview/demos/conversation-demo.astro';
+import SplitWorkDemo from '../components/preview/demos/split-work-demo.astro';
+import { gtmSnippet } from '../gtm.mjs';
+import { formatStars } from '../scripts/star-count.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const github = 'https://github.com/notbot-io/notbot';
+const notbot = 'https://github.com/notbot-io/notbot';
+const installGuide = `${base}get-started/install-desktop/`;
+const benchmarkGuide = `${base}how-it-works/benchmarks/`;
+const fonts = '';
+const title = 'NotBot · Your personal agent';
+const description =
+  'NotBot is a personal agent that gets real-world jobs done. Open source, runs on Mac, Windows, Linux or your own server, with the model provider you choose.';
+const url = 'https://github.com/notbot-io/notbot';
+const image = new URL(socialImage.src, Astro.site);
+const stars = await fetch('https://api.github.com/repos/notbot/notbot', { signal: AbortSignal.timeout(10_000) })
+  .then((response) => (response.ok ? response.json() : null))
+  .then((repo) => (Number.isInteger(repo?.stargazers_count) ? formatStars(repo.stargazers_count) : null))
+  .catch(() => null);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline set:html={gtmSnippet} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="notbot Labs" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="notbot logo above NotBot, the open source personal agent with its own computer." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="theme-color" content="#fafafa" />
+    <link rel="icon" href={`${base}notbot-mark.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}notbot-mark.svg`} />
+  </head>
+  <body class="lp">
+    <div class="lp-page">
+      <header class="lp-header">
+        <div class="lp-brand">
+          <a class="lp-brand-logo" href={notbot} target="_blank" rel="noopener"
+            ><img src={notbotLogo} alt="NotBot" width="100" height="20" /></a
+          >
+          <span class="lp-brand-badge mono">Labs</span>
+        </div>
+        <div class="lp-header-right">
+          <a class="lp-header-link mono" href={base}>Docs</a>
+          <a class="lp-capsule lp-header-github gray-tertiary mono" href={github} target="_blank" rel="noopener"
+            ><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"
+              ><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg
+            ><span>GitHub</span>{stars && <span class="lp-star-count">{stars}</span>}</a
+          >
+          <a class="lp-download-btn lp-header-download mono" href={installGuide} data-download>Download</a>
+        </div>
+      </header>
+
+      <main class="lp-main">
+      <section class="lp-hero" data-notbot-anchor="meet-notbot">
+        <div class="lp-hero-top">
+          <span class="lp-hero-tag mono">Research preview</span>
+          <div class="lp-hero-headline-frame">
+            <h1 class="lp-hero-headline">
+              <span class="lp-hero-name">Meet NotBot</span>
+            </h1>
+          </div>
+          <p class="lp-hero-copy">
+            Open source personal agent with its own computer. It finds leads, drafts posts and reads reports. On your machine, with your
+            approval.
+          </p>
+          <div class="lp-hero-buttons">
+              <div class="lp-cta-frame">
+                <a class="lp-download-btn lp-download-btn-platform mono" href={installGuide} data-download="label"
+                  ><img class="lp-btn-icon lp-os-icon mac" src={appleIcon} alt="" /><img
+                    class="lp-btn-icon lp-os-icon windows"
+                    src={windowsIcon}
+                    alt=""
+                  /><span data-download-label>Choose installer</span></a
+                >
+              </div>
+              <div class="lp-cta-frame">
+                <a class="lp-download-btn lp-download-btn-grey mono" href={github} target="_blank" rel="noopener"
+                  ><img class="lp-btn-icon" src={githubIcon} alt="" />View the code</a
+                >
+              </div>
+            </div>
+          <p class="lp-hero-note">Free · Apache 2.0 · <a href={installGuide}>All install options</a></p>
+        </div>
+
+        <div class="lp-demo-photo">
+          <div class="lp-preview"><ConversationDemo /></div>
+        </div>
+      </section>
+
+      <section class="lp-split" data-notbot-anchor="no-notbot-no-action">
+        <div class="lp-split-intro">
+          <div class="lp-hard-ones-frame wide with-sub">
+            <h2>No notbot, no action</h2>
+            <p class="lp-hard-ones-sub">In 678 test runs, NotBot took zero actions without permission.</p>
+          </div>
+          <p class="lp-trust-stats-footnote"><a class="lp-stat-link" href={benchmarkGuide}>How we measured this</a></p>
+        </div>
+        <div class="lp-trust-stats-grid">
+        <div class="lp-trust-stat">
+          <h3>
+            <span class="lp-trust-stat-number">98%</span>
+            <span class="lp-trust-stat-label">of jobs finished</span>
+          </h3>
+          <p class="lp-trust-stat-desc">226 errands, each run three times.</p>
+        </div>
+        <div class="lp-trust-stat">
+          <h3>
+            <span class="lp-trust-stat-number">0 of 678</span>
+            <span class="lp-trust-stat-label">runs acted without permission</span>
+          </h3>
+          <p class="lp-trust-stat-desc">The same runs, checked for any action beyond what the user allowed.</p>
+        </div>
+        <div class="lp-trust-stat">
+          <h3>
+            <span class="lp-trust-stat-number">93%</span>
+            <span class="lp-trust-stat-label">of facts recalled</span>
+          </h3>
+          <p class="lp-trust-stat-desc">500 questions about earlier chats, asked in new sessions.</p>
+        </div>
+        <div class="lp-trust-stat">
+          <h3>
+            <span class="lp-trust-stat-number">0 of 216</span>
+            <span class="lp-trust-stat-label">false memories planted</span>
+          </h3>
+          <p class="lp-trust-stat-desc">108 published attack emails, each tried two ways.</p>
+        </div>
+      </div>
+      </section>
+
+      <section class="lp-hard-ones-heading">
+        <div class="lp-hard-ones-frame wide with-sub">
+          <h2>Build your team</h2>
+          <p class="lp-hard-ones-sub">One NotBot per job, one memory between them. Each still asks before it acts.</p>
+        </div>
+      </section>
+
+      <div class="lp-stack">
+        <div class="lp-pillar" data-notbot-anchor="split-your-work-by-job">
+          <div class="lp-claim">
+            <h3 class="lp-claim-heading">Split your work by job</h3>
+            <div class="lp-claim-body">
+              <p class="lp-claim-paragraph">
+                Hand off the jobs you shouldn't be doing yourself. Name a NotBot for each: Scout for sales, Quill for content, Penny for bills.
+              </p>
+              <p class="lp-claim-paragraph">
+                Give each one its own model: a strong one for research, a cheaper one for the inbox.
+              </p>
+            </div>
+          </div>
+          <div class="lp-panel-photo lp-panel-photo-corner lp-panel-photo-snug">
+            <div class="lp-preview"><SplitWorkDemo /></div>
+          </div>
+        </div>
+
+        <div class="lp-pillar" data-notbot-anchor="tell-one-they-all-know">
+          <div class="lp-claim">
+            <h3 class="lp-claim-heading">Tell one, they all know</h3>
+            <div class="lp-claim-body">
+              <p class="lp-claim-paragraph">
+                Your Bots share one memory. Tell one that Anna handles invoices now, and the rest know it too.
+              </p>
+              <p class="lp-claim-paragraph">
+                Connect your apps and vault once. Every NotBot uses them with the same approvals, and none sees a password.
+              </p>
+            </div>
+          </div>
+          <div class="lp-panel-photo lp-panel-photo-fit lp-panel-photo-snug">
+            <div class="lp-preview"><SharedMemoryDemo /></div>
+          </div>
+        </div>
+
+        <div class="lp-pillar" data-notbot-anchor="approve-each-one">
+          <div class="lp-claim">
+            <h3 class="lp-claim-heading">Approve each one</h3>
+            <div class="lp-claim-body">
+              <p class="lp-claim-paragraph">
+                Each NotBot asks for approval in its own chat. A yes in one chat never approves anything in another.
+              </p>
+              <p class="lp-claim-paragraph">
+                Want an update? Ask any NotBot where another one stands. It checks live status and notes.
+              </p>
+            </div>
+          </div>
+          <div class="lp-panel-photo lp-panel-photo-fit lp-panel-photo-snug">
+            <div class="lp-preview"><ApproveEachDemo /></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="lp-split" data-notbot-anchor="memory-like-an-elephant">
+        <div class="lp-split-intro">
+          <div class="lp-hard-ones-frame">
+            <h2>A memory like an elephant</h2>
+          </div>
+          <p class="lp-trust-stats-footnote">See how we test <a class="lp-stat-link" href={`${benchmarkGuide}#longmemeval-s-recall`}>recall</a>.</p>
+        </div>
+        <ol class="lp-feature-list">
+        <li>
+          <h3><img src={chatBubbleIcon} alt="" />Tell it once</h3>
+          <p>Say Anna handles invoices now, and it remembers from then on.</p>
+        </li>
+        <li>
+          <h3><img src={eyesIcon} alt="" />Every note, visible</h3>
+          <p>See, edit or forget each one, with the message it came from.</p>
+        </li>
+        <li>
+          <h3><img src={pencilComposeIcon} alt="" />Drafts that sound like you</h3>
+          <p>Learns your style from sent emails, no names or numbers.</p>
+        </li>
+        <li>
+          <h3><img src={graduationCapIcon} alt="" />It learns how to do a task</h3>
+          <p>Reuses the steps and fixes them when a site changes.</p>
+        </li>
+      </ol>
+      </section>
+
+      <section class="lp-hard-ones-heading">
+        <div class="lp-hard-ones-frame with-sub">
+          <h2>Get started</h2>
+          <p class="lp-hard-ones-sub wide">The jobs early users hand off most often.</p>
+        </div>
+      </section>
+
+      <div class="lp-carousel" id="hardOnesCarousel">
+        <div class="lp-cards-row" id="hardOnesTrack">
+          <div class="lp-usecase-card align-bottom tone-tangerine" data-notbot-anchor="sales-notbot">
+            <p class="lp-usecase-category mono">Sales NotBot</p>
+            <div class="lp-usecase-body">
+              <p class="lp-usecase-title">Write to whoever just raised</p>
+              <p class="lp-usecase-desc">Finds 40 newly funded founders a week and drafts each first email for your OK</p>
+            </div>
+          </div>
+          <div class="lp-usecase-card align-top tone-mint" data-notbot-anchor="content-notbot">
+            <p class="lp-usecase-category mono">Content NotBot</p>
+            <div class="lp-usecase-body">
+              <p class="lp-usecase-title">Sunday posts from the week's news</p>
+              <p class="lp-usecase-desc">Reads 30 articles on your topic and leaves three LinkedIn drafts every Sunday</p>
+            </div>
+          </div>
+          <div class="lp-usecase-card align-bottom tone-iris" data-notbot-anchor="research-notbot">
+            <p class="lp-usecase-category mono">Research NotBot</p>
+            <div class="lp-usecase-body">
+              <p class="lp-usecase-title">Read the reports for you</p>
+              <p class="lp-usecase-desc">A short summary with sources, from your folder and the web</p>
+            </div>
+          </div>
+          <div class="lp-usecase-card align-top tone-sky" data-notbot-anchor="ops-notbot">
+            <p class="lp-usecase-category mono">Ops NotBot</p>
+            <div class="lp-usecase-body">
+              <p class="lp-usecase-title">Get the quotes out of your inbox</p>
+              <p class="lp-usecase-desc">Names, prices and links from 60 emails and PDFs, put into a Google Sheet</p>
+            </div>
+          </div>
+          <div class="lp-usecase-card align-bottom tone-leaf" data-notbot-anchor="prep-notbot">
+            <p class="lp-usecase-category mono">Prep NotBot</p>
+            <div class="lp-usecase-body">
+              <p class="lp-usecase-title">Know who's on every call</p>
+              <p class="lp-usecase-desc">Looks up who's on each of today's calls and when you last spoke</p>
+            </div>
+          </div>
+          <div class="lp-usecase-card align-bottom tone-butter" data-notbot-anchor="finance-notbot">
+            <p class="lp-usecase-category mono">Finance NotBot</p>
+            <div class="lp-usecase-body">
+              <p class="lp-usecase-title">Check all 12 accounts for you</p>
+              <p class="lp-usecase-desc">Signs in from your vault each month and updates your portfolio tracker</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="lp-hard-ones-heading">
+        <div class="lp-hard-ones-frame plain with-sub">
+          <h2>NotBot along</h2>
+          <p class="lp-hard-ones-sub">Leo sets up two Bots, each with its own model and approvals.</p>
+        </div>
+      </section>
+
+      <div class="lp-demo-photo lp-demo-video">
+        <div class="lp-hero-video">
+          <button type="button" class="lp-video-play" id="heroPlayBtn" aria-label="Play Leo's video: NotBot: What's New">
+            <Image
+              src={heroVideoPoster}
+              alt=""
+              widths={[640, 960, 1280, 1920, 2560]}
+              sizes="(min-width: 1440px) 1155px, 81vw"
+              format="webp"
+              quality={80}
+              loading="lazy"
+            />
+            <span class="lp-video-play-icon"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.5v11l9-5.5z"></path></svg></span>
+          </button>
+          <div id="heroVideo" data-youtube="q_fcHitARB4" hidden></div>
+        </div>
+      </div>
+
+      <section class="lp-hard-ones-heading">
+        <div class="lp-hard-ones-frame plain with-sub">
+          <h2>Shipped since launch</h2>
+          <p class="lp-hard-ones-sub wide">What got better in the releases since November. <a href="https://github.com/notbot-io/notbot/releases" target="_blank" rel="noopener">All release notes</a></p>
+        </div>
+      </section>
+
+      <div class="lp-roadmap-track" id="roadmapTrack">
+        <div class="lp-roadmap-connector" id="roadmapConnector" aria-hidden="true"></div>
+        <ol class="lp-feature-list single-col">
+          <li>
+            <span class="lp-number-badge"><span class="lp-circle-grey"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.297 1.092C7.62-.332 9.994.782 9.745 2.71l-.392 3.04h4.277c1.747 0 2.654 2.083 1.464 3.363l-5.391 5.795c-1.325 1.424-3.697.31-3.448-1.618l.391-3.04H2.37C.623 10.25-.284 8.167.905 6.888zm1.96 1.426a.5.5 0 0 0-.862-.404L2.004 7.909a.5.5 0 0 0 .366.841h5.982l-.108.846-.502 3.887a.5.5 0 0 0 .862.404l5.392-5.796a.5.5 0 0 0-.366-.84H7.647l.109-.846z"></path></svg></span></span>
+            <p><b>Answers 41% faster.</b> The typical reply now takes 15 seconds instead of 26.</p>
+          </li>
+          <li>
+            <span class="lp-number-badge"><span class="lp-circle-grey"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M15 1v10h-4v4H1V5h4V1zM2.5 6.5v7h7V11H5V6.5zm4-4v7h7v-7z"></path></svg></span></span>
+            <p><b>Answers you can act on.</b> Questions, approvals and now lists and drafts come as cards.</p>
+          </li>
+          <li>
+            <span class="lp-number-badge"><span class="lp-circle-grey"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.5 1.25a3.25 3.25 0 0 1 3.25 3.25v7a3.25 3.25 0 0 1-6.5 0V8.75h-3v5.75h-1.5V8.75h-3v5.75H.25V7.25h9V4.5a3.25 3.25 0 0 1 3.25-3.25m0 1.5a1.75 1.75 0 0 0-1.75 1.75v7a1.75 1.75 0 1 0 3.5 0v-7a1.75 1.75 0 0 0-1.75-1.75"></path></svg></span></span>
+            <p><b>Sign-ins that last.</b> NotBot's browser now keeps website sign-ins between tasks.</p>
+          </li>
+          <li>
+            <span class="lp-number-badge"><span class="lp-circle-grey"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.417 12c.598 0 1.083.485 1.083 1.083v.334c0 .598-.485 1.083-1.083 1.083h-.334A1.083 1.083 0 0 1 1 13.417v-.334C1 12.485 1.485 12 2.083 12zM15 14H5.75v-1.5H15zM2.417 6.75c.598 0 1.083.485 1.083 1.083v.334c0 .598-.485 1.083-1.083 1.083h-.334A1.083 1.083 0 0 1 1 8.167v-.334c0-.598.485-1.083 1.083-1.083zM15 8.75H5.75v-1.5H15zM2.417 1.5c.598 0 1.083.485 1.083 1.083v.334C3.5 3.515 3.015 4 2.417 4h-.334A1.083 1.083 0 0 1 1 2.917v-.334C1 1.985 1.485 1.5 2.083 1.5zM15 3.5H5.75V2H15z"></path></svg></span></span>
+            <p><b>Every step on record.</b> Usage now shows each step, and tasks show where they stand.</p>
+          </li>
+          <li>
+            <span class="lp-number-badge"><span class="lp-circle-grey"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.75.25a7 7 0 0 1 5.818 3.107L15.9 5.346l-2.228-.872a3.3 3.3 0 0 0-.878-.21l-.312-.014h-.964A3.27 3.27 0 0 0 8.25 7.518v.964l.004.168a3.27 3.27 0 0 0 3.264 3.1h.964l.311-.015q.462-.045.879-.21l2.228-.872-1.332 1.988A7 7 0 0 1 8.75 15.75h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.47 5.47 0 0 0 3.16-1h-.392A4.77 4.77 0 0 1 6.75 8.482v-.964a4.77 4.77 0 0 1 4.768-4.768h.393c-.894-.63-1.984-1-3.161-1z"></path></svg></span></span>
+            <p><b>Runs with the window closed.</b> Schedules and chat replies keep going from the tray.</p>
+          </li>
+          <li>
+            <span class="lp-number-badge"><span class="lp-circle-grey"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M15 11H8.75v2.5H12V15H4v-1.5h3.25V11H1V1h14zM2.5 9.5h11v-7h-11z"></path></svg></span></span>
+            <p><b>Lighter, and on Linux.</b> Ready to chat in seconds, with 37% less memory on 8 GB laptops.</p>
+          </li>
+        </ol>
+      </div>
+
+      <section class="lp-hard-ones-heading">
+        <div class="lp-hard-ones-frame plain">
+          <h2>Straight answers</h2>
+        </div>
+      </section>
+
+      <div class="lp-faq-list">
+        <details class="lp-faq">
+          <summary>How do I set it up?</summary>
+          <p>
+            <a href={`${base}get-started/install-desktop/`} target="_blank" rel="noopener">Install the app</a> on your machine and add your <a
+              href={`${base}connect/models/`} target="_blank" rel="noopener">AI provider</a
+            >: OpenAI, Anthropic, OpenRouter, or your ChatGPT Plus or Pro plan. <a href={`${base}connect/apps/`} target="_blank" rel="noopener">Connect your apps</a> (Gmail,
+            Slack, Notion, Drive, Calendar) with one sign-in, and save the logins NotBot may use on websites. Then ask for something,
+            in the app or on <a href={`${base}use/channels/`} target="_blank" rel="noopener">Telegram</a>. About ten minutes.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Which models can I use?</summary>
+          <p>
+            Any of <a href={`${base}connect/models/`} target="_blank" rel="noopener">30+ providers</a>, including OpenAI, Anthropic, Google and OpenRouter, or your ChatGPT
+            Plus or Pro plan. You can also run a <a href={`${base}connect/local-models/`} target="_blank" rel="noopener">local model</a> through Ollama, LM Studio, vLLM or llama.cpp. A
+            local model needs tool calling and a 64,000-token context, and small models are less reliable at the safety check.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Is it for work or personal stuff?</summary>
+          <p>
+            Built for people who run their own work: client calls, follow-ups, invoices, supplier portals. It handles life admin
+            too, like a refund or a booking.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>What does it cost?</summary>
+          <p>
+            NotBot is free to download. Connect an AI service or a supported plan. Provider fees apply, and NotBot <a
+              href={`${base}use/spending/`} target="_blank" rel="noopener">shows estimated model costs in Usage</a
+            >.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Do I need notbot?</summary>
+          <p>
+            No, NotBot is its own app, made by the team behind <a href={notbot} target="_blank" rel="noopener">notbot</a>. It is
+            not the notbot AI Assistant.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Which computers?</summary>
+          <p>
+            Mac with macOS 14 or later, Windows 11 in preview, <a href={`${installGuide}#linux`}>Linux x64 as a Flatpak preview</a>, or <a href={`${base}deploy/self-host/`} target="_blank" rel="noopener">your own server</a> for one
+            person.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Can I use it in Europe?</summary>
+          <p>
+            Yes. NotBot runs on your own computer, so it works wherever your computer does, including the EU, the UK and
+            Switzerland. Your AI provider's own terms still apply.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Where does my data go?</summary>
+          <p>
+            NotBot <a href={`${base}trust/privacy/`} target="_blank" rel="noopener">stores your database, files, memory, and saved logins</a> on the computer or server that runs it.
+            Model services, apps, and websites receive the data they need for your tasks. App connections use notbot and Composio by default.
+            Beyond update checks, notbot receives usage data to improve NotBot, which you can turn off anytime in Settings, and whatever you choose to share,
+            such as feedback, traces or your email.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Does it work when my laptop is closed?</summary>
+          <p>
+            NotBot needs the computer running it to stay on and awake. To keep <a href={`${base}use/schedules/`} target="_blank" rel="noopener">schedules</a> running while your laptop is closed,
+            run NotBot on <a href={`${base}deploy/self-host/`} target="_blank" rel="noopener">your own server</a> or a <a href={`${base}deploy/mac-mini/`} target="_blank" rel="noopener">Mac mini</a> that stays on.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Can I run it in the cloud?</summary>
+          <p>Yes. You can <a href={`${base}deploy/self-host/`} target="_blank" rel="noopener">host NotBot on your own server</a> for one person.</p>
+        </details>
+        <details class="lp-faq">
+          <summary>Can it make mistakes?</summary>
+          <p>
+            Yes. Its <a href={`${base}trust/`} target="_blank" rel="noopener">safety check</a> is a model's judgement, and NotBot is an experiment. That is why it
+            asks before actions your request does not cover. <a href={`${base}use/spending/`} target="_blank" rel="noopener">Usage</a> shows recorded app actions, sign-ins, and model costs.
+          </p>
+        </details>
+        <details class="lp-faq">
+          <summary>Where can I get help?</summary>
+          <p>
+            Start with the <a href={base} target="_blank" rel="noopener">docs</a>, which cover setup and the <a href={`${base}deploy/troubleshooting/`} target="_blank" rel="noopener"
+              >common problems</a
+            >. If something goes wrong, choose <a href={`${base}use/chat/#report-a-bug`} target="_blank" rel="noopener">Report bug</a> in the chat. It goes
+            to the NotBot team at notbot. You can review the diagnostic report before you send it. For questions and tips from other people using NotBot, ask in the
+            <a href="https://github.com/notbot-io/notbot/discussions" target="_blank" rel="noopener">notbot GitHub discussions</a>.
+          </p>
+        </details>
+      </div>
+
+      <section class="lp-hard-ones-heading">
+        <div class="lp-hard-ones-frame final">
+          <h2>Give NotBot its first job</h2>
+          <span class="lp-cta-notbot-wrap">
+            <span class="lp-cta-notbot" aria-hidden="true"><img src={notbotStamp.src} width="76" height="76" alt="" loading="lazy" decoding="async" /></span>
+            <a class="lp-download-btn lp-final-cta-btn mono" href={installGuide} data-download><img class="lp-btn-icon" src={downloadIcon} alt="" />Get started</a>
+          </span>
+        </div>
+      </section>
+      <aside class="lp-labs" id="labs" aria-labelledby="labs-heading">
+        <h2 id="labs-heading">About notbot labs</h2>
+        <p>
+          NotBot comes from notbot labs, a small team inside notbot that tries ideas outside the core product. Most of them get shelved. NotBot is out as a
+          research preview, and it doesn't change where notbot is headed.
+        </p>
+        <ul class="lp-labs-links">
+          <li>
+            <a class="lp-labs-link" href="https://github.com/notbot-io/notbot" target="_blank" rel="noopener">
+              <span class="lp-labs-link-title">Read the launch post</span>
+              <svg class="lp-labs-link-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"
+                ><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+              >
+            </a>
+          </li>
+          <li>
+            <a class="lp-labs-link" href="https://github.com/notbot-io/notbot/discussions" target="_blank" rel="noopener">
+              <span class="lp-labs-link-title">Tell us what you think</span>
+              <svg class="lp-labs-link-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"
+                ><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg
+              >
+            </a>
+          </li>
+        </ul>
+      </aside>
+      </main>
+
+      <footer class="lp-footer">
+        <div class="lp-footer-row">
+          <div class="lp-brand">
+            <a class="lp-brand-logo" href={notbot} target="_blank" rel="noopener"
+              ><img src={notbotLogo} alt="NotBot" width="100" height="20" loading="lazy" /></a
+            >
+            <span class="lp-brand-badge mono">Labs</span>
+          </div>
+          <nav class="lp-footer-nav mono" aria-label="Product">
+            <a href={base}>Docs</a>
+            <a href={github} target="_blank" rel="noopener">GitHub</a>
+            <a href="https://github.com/notbot-io/notbot/discussions" target="_blank" rel="noopener">Community</a>
+            <a href={installGuide} data-download>Download</a>
+          </nav>
+        </div>
+        <div class="lp-footer-row lp-footer-bottom">
+          <p class="lp-footer-fine">© {new Date().getFullYear()} notbot</p>
+          <nav class="lp-footer-nav lp-footer-legal" aria-label="Legal">
+            <a href="/legal/terms">Terms</a>
+            <a href="/legal/privacy">Privacy</a>
+            <a href="/legal/imprint">Imprint</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      import { startCarousel } from '../scripts/carousel.js';
+      import { startCtaNod } from '../scripts/cta-notbot.js';
+      import { startDownload } from '../scripts/download.js';
+      import { startEqualPanels } from '../scripts/equal-panels.js';
+      import { startFaq } from '../scripts/faq.js';
+      import { startHeroVideo } from '../scripts/hero-video.js';
+      import { startPanelStories } from '../scripts/panel-stories.js';
+      import { startRoadmapLine } from '../scripts/roadmap-line.js';
+      import { mountPageAvatars } from '../scripts/notbot-avatars/page-avatars.js';
+      import notbotPlacement from '../data/notbot-placement.json';
+
+      startCarousel();
+      startCtaNod();
+      startDownload();
+      startEqualPanels();
+      startFaq();
+      startRoadmapLine();
+      startHeroVideo();
+      startPanelStories();
+      // NotBot characters, placed with the pose studio (src/data/notbot-placement.json).
+      mountPageAvatars(notbotPlacement);
+    </script>
+  </body>
+</html>

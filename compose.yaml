@@ -1,0 +1,96 @@
+name: notbot-local
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notbot
+      POSTGRES_PASSWORD: ${NOTBOT_POSTGRES_PASSWORD:?Run pnpm start from the repository root to set up and start NotBot.}
+      POSTGRES_DB: notbot
+    ports:
+      - '127.0.0.1:54329:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U notbot']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  browser:
+    build:
+      context: .
+      dockerfile: Dockerfile.browser
+    container_name: notbot-browser
+    hostname: notbot-browser
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    pids_limit: 4096
+    mem_limit: 8g
+    cpus: ${NOTBOT_BROWSER_CPUS:-6}
+    shm_size: 1g
+    volumes:
+      - browser-data:/data
+    tmpfs:
+      - /tmp:size=1g
+      - /home/node:uid=1000,gid=1000,mode=700,size=256m
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'const s=require("node:net").connect("/data/control.sock");s.on("connect",()=>{s.end();process.exit(0)});s.on("error",()=>process.exit(1))',
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  workspace:
+    build:
+      context: .
+      dockerfile: Dockerfile.workspace
+    image: notbot-local-workspace
+    container_name: notbot-workspace
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 4096
+    mem_limit: 8g
+    cpus: ${NOTBOT_WORKSPACE_CPUS:-4}
+    volumes:
+      - ${NOTBOT_DATA_ROOT:-./.local}/workspaces:/workspace
+      - workspace-tools:/home/node
+    network_mode: service:workspace-network
+    depends_on:
+      workspace-network:
+        condition: service_healthy
+        restart: true
+    command: ['sleep', 'infinity']
+  workspace-network:
+    image: notbot-local-workspace
+    restart: unless-stopped
+    pull_policy: never
+    dns: [1.1.1.1, 8.8.8.8]
+    user: root
+    init: true
+    entrypoint: /usr/local/bin/notbot-workspace-network
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=1m
+    pids_limit: 32
+    mem_limit: 64m
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/tmp/network-ready']
+      interval: 2s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres-data:
+  workspace-tools:
+  browser-data:

@@ -1,0 +1,112 @@
+.integration-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--card-radius);
+  background: linear-gradient(155deg, var(--glass-panel-strong), var(--glass-panel-soft));
+  box-shadow: var(--glass-highlight), var(--glass-shadow-soft);
+  -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(12px) saturate(var(--glass-saturate));
+  transition:
+    transform 200ms var(--ease-enter),
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+}
+.integration-card-logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, var(--glass-border));
+  border-radius: 14px;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--primary) 24%, var(--glass-panel)),
+    color-mix(in srgb, var(--glow-pink) 16%, var(--glass-panel-soft))
+  );
+  box-shadow:
+    var(--glass-highlight),
+    0 0 16px color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .integration-card:hover {
+    border-color: var(--glass-border-strong);
+    transform: translateY(-2px);
+    box-shadow:
+      var(--glass-highlight),
+      var(--glass-shadow),
+      0 0 26px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+}
+.integration-card-logo > :is(img, svg) {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.integration-card-copy {
+  min-width: 0;
+}
+.integration-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.integration-card-heading > h3 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+  font-size: var(--text-control);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.integration-card-description,
+.integration-card-detail {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+  line-height: 1.5;
+}
+.integration-card-detail {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.integration-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.integration-card-actions .button-icon {
+  width: 32px;
+  height: 32px;
+}
+@container (max-width: 400px) {
+  .integration-card {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 16px;
+  }
+  .integration-card-logo {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (pointer: coarse) {
+  .integration-card-actions .button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
